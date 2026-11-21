@@ -1,2 +1,9 @@
 node_modules/
-.env    
+.env
+.env.*
+!.env.example
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+generated/
