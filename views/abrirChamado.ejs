@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Abrir Chamado - Chamados TI</title>
+</head>
+<body>
+
+    <h1>Abrir Chamado</h1>
+
+    <% if (erro) { %>
+        <p style="color: red;"><%= erro %></p>
+    <% } %>
+
+    <form action="/chamados" method="POST">
+
+        <label for="tipo">Tipo de chamado:</label>
+        <select name="tipo" id="tipo" required>
+            <option value="">Selecione</option>
+            <option value="PROBLEMA_TECNICO">Problema técnico</option>
+            <option value="PEDIDO_ORIENTACAO">Pedido de orientação</option>
+            <option value="PROBLEMA_COLETIVO">Problema coletivo</option>
+            <option value="NAO_SEI_AO_CERTO">Não sei ao certo</option>
+        </select>
+
+        <label for="localizacao">Localização:</label>
+        <input
+            type="text"
+            name="localizacao"
+            id="localizacao"
+            placeholder="Ex.: Laboratório 2"
+            required
+        >
+
+        <label for="descricao">Descrição do problema:</label>
+        <textarea
+            name="descricao"
+            id="descricao"
+            rows="5"
+            required
+        ></textarea>
+
+        <button type="submit">Abrir chamado</button>
+
+    </form>
+
+    <a href="/">Voltar</a>
+
+</body>
+</html>

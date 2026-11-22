@@ -3,10 +3,36 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sistema de Chamados de TI</title>
+    <title>Início - Chamados TI</title>
 </head>
 <body>
+
     <h1>Sistema de Chamados de TI</h1>
-    <p>Primeira página EJS funcionando!</p>
+
+    <h2>Bem-vindo, <%= usuario.nomeCompleto %>!</h2>
+
+    <p>Perfil: <%= usuario.role %></p>
+
+    <% if (usuario.role === 'SOLICITANTE') { %>
+        <h3>Painel do Solicitante</h3>
+        <p>Aqui você poderá abrir e acompanhar seus chamados.</p>
+        <a href="/chamados/novo">Abrir chamado</a>
+        <a href="/chamados/meus">Meus chamados</a>
+    <% } %>
+
+    <% if (usuario.role === 'TECNICO') { %>
+        <h3>Painel do Técnico</h3>
+        <p>Aqui você poderá visualizar e atender chamados.</p>
+    <% } %>
+
+    <% if (usuario.role === 'GESTOR') { %>
+        <h3>Painel do Gestor</h3>
+        <p>Aqui você poderá gerenciar chamados e técnicos.</p>
+    <% } %>
+
+    <form action="/logout" method="POST">
+        <button type="submit">Sair</button>
+    </form>
+
 </body>
 </html>

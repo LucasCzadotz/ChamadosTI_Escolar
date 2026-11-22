@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meus Chamados - Chamados TI</title>
+</head>
+
+<body>
+
+    <h1>Meus Chamados</h1>
+
+    <a href="/chamados/novo">Abrir novo chamado</a>
+
+    <% if (chamados.length===0) { %>
+        <p>Você ainda não abriu nenhum chamado.</p>
+        <% } else { %>
+
+            <table border="1">
+                <thead>
+                    <tr>
+                        <th>Número</th>
+                        <th>Tipo</th>
+                        <th>Localização</th>
+                        <th>Descrição</th>
+                        <th>Status</th>
+                        <th>Data de abertura</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <% chamados.forEach(chamado=> { %>
+                        <tr>
+                            <td>
+                                <a href="/chamados/<%= chamado.id %>">
+                                    #<%= chamado.id %>
+                                </a>
+                            </td>
+                            <td>
+                                <%= chamado.tipo %>
+                            </td>
+                            <td>
+                                <%= chamado.localizacao %>
+                            </td>
+                            <td>
+                                <%= chamado.descricao %>
+                            </td>
+                            <td>
+                                <%= chamado.status %>
+                            </td>
+                            <td>
+                                <%= chamado.criadoEm.toLocaleString('pt-BR') %>
+                            </td>
+                        </tr>
+                        <% }) %>
+                </tbody>
+            </table>
+
+            <% } %>
+
+                <p><a href="/">Voltar ao início</a></p>
+
+</body>
+
+</html>

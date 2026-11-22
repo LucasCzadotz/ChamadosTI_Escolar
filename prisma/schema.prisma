@@ -12,4 +12,18 @@ model Usuario {
   email        String   @unique
   senha        String
   role         String
+
+  chamados Chamado[]
+}
+
+model Chamado {
+  id           Int      @id @default(autoincrement())
+  tipo         String
+  localizacao  String
+  descricao    String
+  status       String   @default("DISPONIVEL")
+  criadoEm     DateTime @default(now())
+
+  solicitanteId Int
+  solicitante   Usuario  @relation(fields: [solicitanteId], references: [id])
 }

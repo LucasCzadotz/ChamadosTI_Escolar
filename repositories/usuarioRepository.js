@@ -11,6 +11,13 @@ async function buscarPorEmail(email) {
     });
 }
 
+async function buscarPorId(id) {
+    return await prisma.usuario.findUnique({
+        where: { id }
+    });
+}
+
+
 async function cadastrar(dados) {
     return await prisma.usuario.create({
         data: dados
@@ -20,5 +27,6 @@ async function cadastrar(dados) {
 module.exports = {
     listarTodos,
     buscarPorEmail,
-    cadastrar
+    cadastrar,
+    buscarPorId
 };
