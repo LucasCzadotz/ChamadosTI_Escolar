@@ -23,11 +23,14 @@
     <% if (usuario.role === 'TECNICO') { %>
         <h3>Painel do Técnico</h3>
         <p>Aqui você poderá visualizar e atender chamados.</p>
+        <a href="/tecnico/chamados">Painel de chamados</a>
     <% } %>
 
     <% if (usuario.role === 'GESTOR') { %>
         <h3>Painel do Gestor</h3>
         <p>Aqui você poderá gerenciar chamados e técnicos.</p>
+        <a href="/gestor/chamados">Gerenciar chamados</a>
+        <a href="/gestor/ausencias/nova">Cadastrar ausência programada</a>
     <% } %>
 
     <form action="/logout" method="POST">

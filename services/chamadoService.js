@@ -1,4 +1,6 @@
 const chamadoRepository = require('../repositories/chamadoRepository');
+const usuarioRepository = require('../repositories/usuarioRepository');
+const ausenciaRepository = require('../repositories/ausenciaRepository');
 
 async function abrirChamado(dados, solicitanteId) {
     const { tipo, localizacao, descricao } = dados;
@@ -59,8 +61,103 @@ async function buscarMeuChamado(chamadoId, solicitanteId) {
     return chamado;
 }
 
+function estaDentroDoExpediente(data) {
+    const partes = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/Sao_Paulo',
+        weekday: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+        hourCycle: 'h23'
+    }).formatToParts(data);
+
+    const obter = (tipo) => partes.find(parte => parte.type === tipo).value;
+
+    const dia = obter('weekday');
+    const hora = Number(obter('hour'));
+    const minuto = Number(obter('minute'));
+    const horario = hora * 60 + minuto;
+
+    const diaUtil = !['Sat', 'Sun'].includes(dia);
+
+    return diaUtil && horario >= 480 && horario < 1080;
+}
+
+async function assumirChamado(chamadoId, tecnicoId) {
+    if (!Number.isInteger(chamadoId) || chamadoId <= 0) {
+        throw new Error('Chamado inválido.');
+    }
+
+    if (!Number.isInteger(tecnicoId) || tecnicoId <= 0) {
+        throw new Error('Técnico inválido.');
+    }
+
+    const tecnico = await usuarioRepository.buscarPorId(tecnicoId);
+
+    if (!tecnico || tecnico.role !== 'TECNICO') {
+        throw new Error('Somente técnicos podem assumir chamados.');
+    }
+
+    const chamado = await chamadoRepository.buscarPorId(chamadoId);
+
+    if (!chamado) {
+        throw new Error('Chamado não encontrado.');
+    }
+
+    if (chamado.status !== 'DISPONIVEL' || chamado.tecnicoId !== null) {
+        throw new Error('Este chamado não está disponível.');
+    }
+
+    const tempoDecorrido = Date.now() - chamado.criadoEm.getTime();
+    const cincoMinutos = 5 * 60 * 1000;
+
+
+    const abertoDuranteExpediente = estaDentroDoExpediente(chamado.criadoEm);
+    const ausencia = await ausenciaRepository.buscarAusenciaNoPeriodo(chamado.criadoEm);
+
+    if (abertoDuranteExpediente && !ausencia && tempoDecorrido < cincoMinutos) {
+        throw new Error('Este chamado ainda está reservado para o Gestor.');
+    }
+
+    const resultado = await chamadoRepository.assumirChamado(chamadoId, tecnicoId);
+
+    if (resultado.count === 0) {
+        throw new Error('Este chamado já foi assumido por outro técnico.');
+    }
+
+    return await chamadoRepository.buscarPorId(chamadoId);
+}
+
+async function listarChamadosDisponiveis() {
+    const chamados = await chamadoRepository.listarDisponiveis();
+
+    return await Promise.all(chamados.map(async chamado => {
+        const tempoDecorrido = Date.now() - chamado.criadoEm.getTime();
+        const dentroDoExpediente = estaDentroDoExpediente(chamado.criadoEm);
+
+        let liberado = !dentroDoExpediente || tempoDecorrido >= 5 * 60 * 1000;
+
+        if (!liberado) {
+            const ausencia = await ausenciaRepository.buscarAusenciaNoPeriodo(chamado.criadoEm);
+            liberado = Boolean(ausencia);
+        }
+
+        return {
+            ...chamado,
+            liberado
+        };
+    }));
+}
+
+async function listarTodosChamados() {
+    return await chamadoRepository.listarTodos();
+}
+
 module.exports = {
     abrirChamado,
     listarMeusChamados,
-    buscarMeuChamado
+    buscarMeuChamado,
+    estaDentroDoExpediente,
+    assumirChamado,
+    listarChamadosDisponiveis,
+    listarTodosChamados
 };

@@ -23,8 +23,66 @@ async function buscarPorId(id) {
     });
 }
 
+async function assumirChamado(chamadoId, tecnicoId) {
+    return await prisma.chamado.updateMany({
+        where: {
+            id: chamadoId,
+            tecnicoId: null,
+            status: 'DISPONIVEL'
+        },
+        data: {
+            tecnicoId,
+            status: 'ATRIBUIDO'
+        }
+    });
+}
+
+async function listarTodos() {
+    return await prisma.chamado.findMany({
+        include: {
+            solicitante: {
+                select: {
+                    id: true,
+                    nomeCompleto: true
+                }
+            },
+            tecnico: {
+                select: {
+                    id: true,
+                    nomeCompleto: true
+                }
+            }
+        },
+        orderBy: {
+            criadoEm: 'asc'
+        }
+    });
+}
+
+async function listarDisponiveis() {
+    return await prisma.chamado.findMany({
+        where: {
+            status: 'DISPONIVEL',
+            tecnicoId: null
+        },
+        include: {
+            solicitante: {
+                select: {
+                    nomeCompleto: true
+                }
+            }
+        },
+        orderBy: {
+            criadoEm: 'asc'
+        }
+    });
+}
+
 module.exports = {
     cadastrar,
     listarPorSolicitante,
-    buscarPorId
+    buscarPorId,
+    assumirChamado,
+    listarTodos,
+    listarDisponiveis
 };

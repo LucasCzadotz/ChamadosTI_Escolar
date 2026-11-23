@@ -1,0 +1,8 @@
+-- CreateTable
+CREATE TABLE "Ausencia" (
+    "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    "inicio" DATETIME NOT NULL,
+    "fim" DATETIME NOT NULL,
+    "gestorId" INTEGER NOT NULL,
+    CONSTRAINT "Ausencia_gestorId_fkey" FOREIGN KEY ("gestorId") REFERENCES "Usuario" ("id") ON DELETE RESTRICT ON UPDATE CASCADE
+);

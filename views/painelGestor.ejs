@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Painel do Gestor</title>
+</head>
+<body>
+    <h1>Todos os chamados</h1>
+
+    <% if (chamados.length === 0) { %>
+        <p>Nenhum chamado cadastrado.</p>
+    <% } else { %>
+        <table border="1">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Solicitante</th>
+                    <th>Tipo</th>
+                    <th>Localização</th>
+                    <th>Status</th>
+                    <th>Responsável</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% chamados.forEach(chamado => { %>
+                    <tr>
+                        <td><%= chamado.id %></td>
+                        <td><%= chamado.solicitante.nomeCompleto %></td>
+                        <td><%= chamado.tipo %></td>
+                        <td><%= chamado.localizacao %></td>
+                        <td><%= chamado.status %></td>
+                        <td>
+                            <%= chamado.tecnico ? chamado.tecnico.nomeCompleto : 'Não atribuído' %>
+                        </td>
+                    </tr>
+                <% }) %>
+            </tbody>
+        </table>
+    <% } %>
+
+    <p><a href="/">Voltar ao início</a></p>
+</body>
+</html>

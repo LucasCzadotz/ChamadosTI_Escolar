@@ -7,23 +7,37 @@ datasource db {
 }
 
 model Usuario {
-  id           Int      @id @default(autoincrement())
+  id           Int    @id @default(autoincrement())
   nomeCompleto String
-  email        String   @unique
+  email        String @unique
   senha        String
   role         String
 
-  chamados Chamado[]
+  chamadosAbertos    Chamado[]  @relation("Solicitante")
+  chamadosAtribuidos Chamado[]  @relation("TecnicoResponsavel")
+  ausencias          Ausencia[]
 }
 
 model Chamado {
-  id           Int      @id @default(autoincrement())
-  tipo         String
-  localizacao  String
-  descricao    String
-  status       String   @default("DISPONIVEL")
-  criadoEm     DateTime @default(now())
+  id          Int      @id @default(autoincrement())
+  tipo        String
+  localizacao String
+  descricao   String
+  status      String   @default("DISPONIVEL")
+  criadoEm    DateTime @default(now())
 
   solicitanteId Int
-  solicitante   Usuario  @relation(fields: [solicitanteId], references: [id])
+  solicitante   Usuario @relation("Solicitante", fields: [solicitanteId], references: [id])
+
+  tecnicoId Int?
+  tecnico   Usuario? @relation("TecnicoResponsavel", fields: [tecnicoId], references: [id])
+}
+
+model Ausencia {
+  id     Int      @id @default(autoincrement())
+  inicio DateTime
+  fim    DateTime
+
+  gestorId Int
+  gestor   Usuario @relation(fields: [gestorId], references: [id])
 }

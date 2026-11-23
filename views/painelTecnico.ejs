@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Painel do Técnico</title>
+</head>
+<body>
+    <h1>Chamados disponíveis</h1>
+
+    <% if (erro) { %>
+        <p><%= erro %></p>
+    <% } %>
+
+    <% if (chamados.length === 0) { %>
+        <p>Nenhum chamado disponível.</p>
+    <% } else { %>
+        <table border="1">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Solicitante</th>
+                    <th>Tipo</th>
+                    <th>Localização</th>
+                    <th>Abertura</th>
+                    <th>Situação</th>
+                    <th>Ação</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% chamados.forEach(chamado => { %>
+                    <tr>
+                        <td><%= chamado.id %></td>
+                        <td><%= chamado.solicitante.nomeCompleto %></td>
+                        <td><%= chamado.tipo %></td>
+                        <td><%= chamado.localizacao %></td>
+                        <td><%= chamado.criadoEm.toLocaleString('pt-BR') %></td>
+                        <td>
+                            <%= chamado.liberado ? 'Disponível' : 'Reservado ao Gestor' %>
+                        </td>
+                        <td>
+                            <% if (chamado.liberado) { %>
+                                <form action="/tecnico/chamados/<%= chamado.id %>/assumir" method="POST">
+                                    <button type="submit">Assumir</button>
+                                </form>
+                            <% } else { %>
+                                Aguardando liberação
+                            <% } %>
+                        </td>
+                    </tr>
+                <% }) %>
+            </tbody>
+        </table>
+    <% } %>
+
+    <p><a href="/">Voltar ao início</a></p>
+</body>
+</html>
