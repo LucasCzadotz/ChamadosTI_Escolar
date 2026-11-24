@@ -13,9 +13,10 @@ model Usuario {
   senha        String
   role         String
 
-  chamadosAbertos    Chamado[]  @relation("Solicitante")
-  chamadosAtribuidos Chamado[]  @relation("TecnicoResponsavel")
-  ausencias          Ausencia[]
+  chamadosAbertos      Chamado[]          @relation("Solicitante")
+  chamadosAtribuidos   Chamado[]          @relation("TecnicoResponsavel")
+  ausencias            Ausencia[]
+  alteracoesRealizadas AlteracaoChamado[]
 }
 
 model Chamado {
@@ -31,6 +32,8 @@ model Chamado {
 
   tecnicoId Int?
   tecnico   Usuario? @relation("TecnicoResponsavel", fields: [tecnicoId], references: [id])
+
+  alteracoes AlteracaoChamado[]
 }
 
 model Ausencia {
@@ -40,4 +43,20 @@ model Ausencia {
 
   gestorId Int
   gestor   Usuario @relation(fields: [gestorId], references: [id])
+}
+
+model AlteracaoChamado {
+  id                    Int      @id @default(autoincrement())
+  tipo                  String
+  estadoAnterior        String?
+  estadoNovo            String?
+  responsavelAnteriorId Int?
+  responsavelNovoId     Int?
+  criadoEm              DateTime @default(now())
+
+  chamadoId Int
+  chamado   Chamado @relation(fields: [chamadoId], references: [id])
+
+  autorId Int
+  autor   Usuario @relation(fields: [autorId], references: [id])
 }

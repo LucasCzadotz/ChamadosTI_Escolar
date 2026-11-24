@@ -182,6 +182,48 @@ async function atribuirPeloGestor(chamadoId, tecnicoId, gestorId) {
     return await chamadoRepository.buscarPorId(chamadoId);
 }
 
+async function transferirChamado(chamadoId, tecnicoId, gestorId) {
+    if (!Number.isInteger(chamadoId) || chamadoId <= 0 ||
+        !Number.isInteger(tecnicoId) || tecnicoId <= 0) {
+        throw new Error('Identificadores inválidos.');
+    }
+
+    const gestor = await usuarioRepository.buscarPorId(gestorId);
+
+    if (!gestor || gestor.role !== 'GESTOR') {
+        throw new Error('Somente gestores podem transferir chamados.');
+    }
+
+    const tecnico = await usuarioRepository.buscarPorId(tecnicoId);
+
+    if (!tecnico || tecnico.role !== 'TECNICO') {
+        throw new Error('Técnico inválido.');
+    }
+
+    return await chamadoRepository.transferirChamado(
+        chamadoId,
+        tecnicoId,
+        gestorId
+    );
+}
+
+async function devolverChamado(chamadoId, gestorId) {
+    if (!Number.isInteger(chamadoId) || chamadoId <= 0) {
+        throw new Error('Chamado inválido.');
+    }
+
+    const gestor = await usuarioRepository.buscarPorId(gestorId);
+
+    if (!gestor || gestor.role !== 'GESTOR') {
+        throw new Error('Somente gestores podem devolver chamados.');
+    }
+
+    return await chamadoRepository.devolverChamado(
+        chamadoId,
+        gestorId
+    );
+}
+
 module.exports = {
     abrirChamado,
     listarMeusChamados,
@@ -190,5 +232,7 @@ module.exports = {
     assumirChamado,
     listarChamadosDisponiveis,
     listarTodosChamados,
-    atribuirPeloGestor
+    atribuirPeloGestor,
+    transferirChamado,
+    devolverChamado
 };

@@ -92,6 +92,97 @@ async function atribuirPeloGestor(chamadoId, tecnicoId) {
     });
 }
 
+async function transferirChamado(chamadoId, tecnicoId, gestorId) {
+    return await prisma.$transaction(async tx => {
+        const chamado = await tx.chamado.findUnique({
+            where: { id: chamadoId }
+        });
+
+        if (!chamado || !chamado.tecnicoId || chamado.status === 'ENCERRADO') {
+            throw new Error('Chamado indisponível para transferência.');
+        }
+
+        if (chamado.tecnicoId === tecnicoId) {
+            throw new Error('Este técnico já é o responsável.');
+        }
+
+        const resultado = await tx.chamado.updateMany({
+            where: {
+                id: chamadoId,
+                tecnicoId: chamado.tecnicoId,
+                status: chamado.status
+            },
+            data: {
+                tecnicoId
+            }
+        });
+
+        if (resultado.count === 0) {
+            throw new Error('O chamado foi alterado por outro usuário.');
+        }
+
+        await tx.alteracaoChamado.create({
+            data: {
+                tipo: 'TRANSFERENCIA',
+                estadoAnterior: chamado.status,
+                estadoNovo: chamado.status,
+                responsavelAnteriorId: chamado.tecnicoId,
+                responsavelNovoId: tecnicoId,
+                chamadoId,
+                autorId: gestorId
+            }
+        });
+
+        return await tx.chamado.findUnique({
+            where: { id: chamadoId }
+        });
+    });
+}
+
+async function devolverChamado(chamadoId, gestorId) {
+    return await prisma.$transaction(async tx => {
+        const chamado = await tx.chamado.findUnique({
+            where: { id: chamadoId }
+        });
+
+        if (!chamado || !chamado.tecnicoId || chamado.status === 'ENCERRADO') {
+            throw new Error('Chamado indisponível para devolução.');
+        }
+
+        const resultado = await tx.chamado.updateMany({
+            where: {
+                id: chamadoId,
+                tecnicoId: chamado.tecnicoId,
+                status: chamado.status
+            },
+            data: {
+                tecnicoId: null,
+                status: 'DISPONIVEL'
+            }
+        });
+
+        if (resultado.count === 0) {
+            throw new Error('O chamado foi alterado por outro usuário.');
+        }
+
+        await tx.alteracaoChamado.create({
+            data: {
+                tipo: 'DEVOLUCAO',
+                estadoAnterior: chamado.status,
+                estadoNovo: 'DISPONIVEL',
+                responsavelAnteriorId: chamado.tecnicoId,
+                responsavelNovoId: null,
+                chamadoId,
+                autorId: gestorId
+            }
+        });
+
+        return await tx.chamado.findUnique({
+            where: { id: chamadoId }
+        });
+    });
+}
+
 module.exports = {
     cadastrar,
     listarPorSolicitante,
@@ -99,5 +190,7 @@ module.exports = {
     assumirChamado,
     listarTodos,
     listarDisponiveis,
-    atribuirPeloGestor
+    atribuirPeloGestor,
+    transferirChamado,
+    devolverChamado
 };

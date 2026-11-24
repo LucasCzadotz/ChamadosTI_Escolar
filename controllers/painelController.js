@@ -65,9 +65,42 @@ async function atribuirChamado(req, res, next) {
     }
 }
 
+async function transferirChamado(req, res) {
+    try {
+        await chamadoService.transferirChamado(
+            Number(req.params.id),
+            Number(req.body.tecnicoId),
+            req.usuario.id
+        );
+
+        res.redirect('/gestor/chamados');
+    } catch (erro) {
+        res.redirect(
+            '/gestor/chamados?erro=' + encodeURIComponent(erro.message)
+        );
+    }
+}
+
+async function devolverChamado(req, res) {
+    try {
+        await chamadoService.devolverChamado(
+            Number(req.params.id),
+            req.usuario.id
+        );
+
+        res.redirect('/gestor/chamados');
+    } catch (erro) {
+        res.redirect(
+            '/gestor/chamados?erro=' + encodeURIComponent(erro.message)
+        );
+    }
+}
+
 module.exports = {
     painelTecnico,
     painelGestor,
     assumirChamado,
-    atribuirChamado
+    atribuirChamado,
+    transferirChamado,
+    devolverChamado
 };

@@ -23,7 +23,7 @@
                     <th>Localização</th>
                     <th>Status</th>
                     <th>Responsável</th>
-                    <th>Ação</th>
+                    <th>Ações</th>
                 </tr>
             </thead>
             <tbody>
@@ -39,6 +39,7 @@
                         </td>
                         <td>
                             <% if (chamado.status === 'DISPONIVEL' && !chamado.tecnicoId) { %>
+
                                 <% if (tecnicos.length > 0) { %>
                                     <form action="/gestor/chamados/<%= chamado.id %>/atribuir" method="POST">
                                         <select name="tecnicoId" required>
@@ -56,6 +57,33 @@
                                 <% } else { %>
                                     Nenhum técnico cadastrado
                                 <% } %>
+
+                            <% } else if (chamado.tecnicoId && chamado.status !== 'ENCERRADO') { %>
+
+                                <% const outrosTecnicos = tecnicos.filter(tecnico => tecnico.id !== chamado.tecnicoId); %>
+
+                                <% if (outrosTecnicos.length > 0) { %>
+                                    <form action="/gestor/chamados/<%= chamado.id %>/transferir" method="POST">
+                                        <select name="tecnicoId" required>
+                                            <option value="">Selecione outro técnico</option>
+
+                                            <% outrosTecnicos.forEach(tecnico => { %>
+                                                <option value="<%= tecnico.id %>">
+                                                    <%= tecnico.nomeCompleto %>
+                                                </option>
+                                            <% }) %>
+                                        </select>
+
+                                        <button type="submit">Transferir</button>
+                                    </form>
+                                <% } %>
+
+                                <br>
+
+                                <form action="/gestor/chamados/<%= chamado.id %>/devolver" method="POST">
+                                    <button type="submit">Devolver à fila</button>
+                                </form>
+
                             <% } else { %>
                                 Sem ações disponíveis
                             <% } %>

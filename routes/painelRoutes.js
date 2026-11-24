@@ -32,4 +32,18 @@ router.post(
     painelController.atribuirChamado
 );
 
+router.post(
+    '/gestor/chamados/:id/transferir',
+    autenticar,
+    autorizar('GESTOR'),
+    painelController.transferirChamado
+);
+
+router.post(
+    '/gestor/chamados/:id/devolver',
+    autenticar,
+    autorizar('GESTOR'),
+    painelController.devolverChamado
+);
+
 module.exports = router;
