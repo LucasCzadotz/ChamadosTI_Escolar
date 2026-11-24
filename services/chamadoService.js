@@ -152,6 +152,36 @@ async function listarTodosChamados() {
     return await chamadoRepository.listarTodos();
 }
 
+async function atribuirPeloGestor(chamadoId, tecnicoId, gestorId) {
+    if (!Number.isInteger(chamadoId) || chamadoId <= 0 ||
+        !Number.isInteger(tecnicoId) || tecnicoId <= 0) {
+        throw new Error('Identificadores inválidos.');
+    }
+
+    const gestor = await usuarioRepository.buscarPorId(gestorId);
+
+    if (!gestor || gestor.role !== 'GESTOR') {
+        throw new Error('Apenas gestores podem atribuir chamados.');
+    }
+
+    const tecnico = await usuarioRepository.buscarPorId(tecnicoId);
+
+    if (!tecnico || tecnico.role !== 'TECNICO') {
+        throw new Error('O responsável selecionado não é um técnico.');
+    }
+
+    const resultado = await chamadoRepository.atribuirPeloGestor(
+        chamadoId,
+        tecnicoId
+    );
+
+    if (resultado.count === 0) {
+        throw new Error('Chamado inexistente ou não disponível para atribuição.');
+    }
+
+    return await chamadoRepository.buscarPorId(chamadoId);
+}
+
 module.exports = {
     abrirChamado,
     listarMeusChamados,
@@ -159,5 +189,6 @@ module.exports = {
     estaDentroDoExpediente,
     assumirChamado,
     listarChamadosDisponiveis,
-    listarTodosChamados
+    listarTodosChamados,
+    atribuirPeloGestor
 };

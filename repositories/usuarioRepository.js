@@ -24,9 +24,21 @@ async function cadastrar(dados) {
     });
 }
 
+async function listarTecnicos() {
+    return await prisma.usuario.findMany({
+        where: { role: 'TECNICO' },
+        select: {
+            id: true,
+            nomeCompleto: true
+        },
+        orderBy: { nomeCompleto: 'asc' }
+    });
+}
+
 module.exports = {
     listarTodos,
     buscarPorEmail,
     cadastrar,
-    buscarPorId
+    buscarPorId,
+    listarTecnicos
 };

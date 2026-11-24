@@ -78,11 +78,26 @@ async function listarDisponiveis() {
     });
 }
 
+async function atribuirPeloGestor(chamadoId, tecnicoId) {
+    return await prisma.chamado.updateMany({
+        where: {
+            id: chamadoId,
+            status: 'DISPONIVEL',
+            tecnicoId: null
+        },
+        data: {
+            tecnicoId,
+            status: 'ATRIBUIDO'
+        }
+    });
+}
+
 module.exports = {
     cadastrar,
     listarPorSolicitante,
     buscarPorId,
     assumirChamado,
     listarTodos,
-    listarDisponiveis
+    listarDisponiveis,
+    atribuirPeloGestor
 };

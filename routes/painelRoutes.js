@@ -25,4 +25,11 @@ router.get(
     painelController.painelGestor
 );
 
+router.post(
+    '/gestor/chamados/:id/atribuir',
+    autenticar,
+    autorizar('GESTOR'),
+    painelController.atribuirChamado
+);
+
 module.exports = router;

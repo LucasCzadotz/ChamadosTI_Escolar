@@ -1,4 +1,5 @@
 const chamadoService = require('../services/chamadoService');
+const usuarioRepository = require('../repositories/usuarioRepository');
 
 async function painelTecnico(req, res, next) {
     try {
@@ -16,9 +17,12 @@ async function painelTecnico(req, res, next) {
 async function painelGestor(req, res, next) {
     try {
         const chamados = await chamadoService.listarTodosChamados();
+        const tecnicos = await usuarioRepository.listarTecnicos();
 
         res.render('painelGestor', {
-            chamados
+            chamados,
+            tecnicos,
+            erro: req.query.erro || null
         });
     } catch (erro) {
         next(erro);
@@ -45,8 +49,25 @@ async function assumirChamado(req, res, next) {
     }
 }
 
+async function atribuirChamado(req, res, next) {
+    try {
+        await chamadoService.atribuirPeloGestor(
+            Number(req.params.id),
+            Number(req.body.tecnicoId),
+            req.usuario.id
+        );
+
+        res.redirect('/gestor/chamados');
+    } catch (erro) {
+        res.redirect(
+            '/gestor/chamados?erro=' + encodeURIComponent(erro.message)
+        );
+    }
+}
+
 module.exports = {
     painelTecnico,
     painelGestor,
-    assumirChamado
+    assumirChamado,
+    atribuirChamado
 };

@@ -7,6 +7,10 @@
 <body>
     <h1>Todos os chamados</h1>
 
+    <% if (erro) { %>
+        <p style="color: red;"><%= erro %></p>
+    <% } %>
+
     <% if (chamados.length === 0) { %>
         <p>Nenhum chamado cadastrado.</p>
     <% } else { %>
@@ -19,6 +23,7 @@
                     <th>Localização</th>
                     <th>Status</th>
                     <th>Responsável</th>
+                    <th>Ação</th>
                 </tr>
             </thead>
             <tbody>
@@ -31,6 +36,29 @@
                         <td><%= chamado.status %></td>
                         <td>
                             <%= chamado.tecnico ? chamado.tecnico.nomeCompleto : 'Não atribuído' %>
+                        </td>
+                        <td>
+                            <% if (chamado.status === 'DISPONIVEL' && !chamado.tecnicoId) { %>
+                                <% if (tecnicos.length > 0) { %>
+                                    <form action="/gestor/chamados/<%= chamado.id %>/atribuir" method="POST">
+                                        <select name="tecnicoId" required>
+                                            <option value="">Selecione um técnico</option>
+
+                                            <% tecnicos.forEach(tecnico => { %>
+                                                <option value="<%= tecnico.id %>">
+                                                    <%= tecnico.nomeCompleto %>
+                                                </option>
+                                            <% }) %>
+                                        </select>
+
+                                        <button type="submit">Atribuir</button>
+                                    </form>
+                                <% } else { %>
+                                    Nenhum técnico cadastrado
+                                <% } %>
+                            <% } else { %>
+                                Sem ações disponíveis
+                            <% } %>
                         </td>
                     </tr>
                 <% }) %>
