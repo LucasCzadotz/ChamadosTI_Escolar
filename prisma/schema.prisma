@@ -20,12 +20,13 @@ model Usuario {
 }
 
 model Chamado {
-  id          Int      @id @default(autoincrement())
-  tipo        String
-  localizacao String
-  descricao   String
-  status      String   @default("DISPONIVEL")
-  criadoEm    DateTime @default(now())
+  id           Int      @id @default(autoincrement())
+  tipo         String
+  localizacao  String
+  descricao    String
+  status       String   @default("DISPONIVEL")
+  criadoEm     DateTime @default(now())
+  motivoEspera String?
 
   solicitanteId Int
   solicitante   Usuario @relation("Solicitante", fields: [solicitanteId], references: [id])
@@ -53,6 +54,7 @@ model AlteracaoChamado {
   responsavelAnteriorId Int?
   responsavelNovoId     Int?
   criadoEm              DateTime @default(now())
+  observacao            String?
 
   chamadoId Int
   chamado   Chamado @relation(fields: [chamadoId], references: [id])

@@ -157,7 +157,8 @@ async function devolverChamado(chamadoId, gestorId) {
             },
             data: {
                 tecnicoId: null,
-                status: 'DISPONIVEL'
+                status: 'DISPONIVEL',
+                motivoEspera: null
             }
         });
 
@@ -183,6 +184,73 @@ async function devolverChamado(chamadoId, gestorId) {
     });
 }
 
+async function listarPorTecnico(tecnicoId) {
+    return await prisma.chamado.findMany({
+        where: {
+            tecnicoId
+        },
+        include: {
+            solicitante: {
+                select: {
+                    nomeCompleto: true
+                }
+            }
+        },
+        orderBy: {
+            criadoEm: 'asc'
+        }
+    });
+}
+
+async function alterarEstado(chamadoId, tecnicoId, estadosPermitidos, novoEstado, motivo = null) {
+    return await prisma.$transaction(async tx => {
+        const chamado = await tx.chamado.findUnique({
+            where: { id: chamadoId }
+        });
+
+        if (!chamado || chamado.tecnicoId !== tecnicoId) {
+            throw new Error('Chamado não encontrado ou sem permissão.');
+        }
+
+        if (!estadosPermitidos.includes(chamado.status)) {
+            throw new Error('Estado incompatível com esta operação.');
+        }
+
+        const resultado = await tx.chamado.updateMany({
+            where: {
+                id: chamadoId,
+                tecnicoId,
+                status: chamado.status
+            },
+            data: {
+                status: novoEstado,
+                motivoEspera: motivo
+            }
+        });
+
+        if (resultado.count === 0) {
+            throw new Error('O chamado foi alterado por outro usuário.');
+        }
+
+        await tx.alteracaoChamado.create({
+            data: {
+                tipo: 'MUDANCA_ESTADO',
+                estadoAnterior: chamado.status,
+                estadoNovo: novoEstado,
+                responsavelAnteriorId: tecnicoId,
+                responsavelNovoId: tecnicoId,
+                observacao: motivo,
+                chamadoId,
+                autorId: tecnicoId
+            }
+        });
+
+        return await tx.chamado.findUnique({
+            where: { id: chamadoId }
+        });
+    });
+}
+
 module.exports = {
     cadastrar,
     listarPorSolicitante,
@@ -192,5 +260,7 @@ module.exports = {
     listarDisponiveis,
     atribuirPeloGestor,
     transferirChamado,
-    devolverChamado
+    devolverChamado,
+    listarPorTecnico,
+    alterarEstado
 };

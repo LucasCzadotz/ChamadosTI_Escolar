@@ -96,11 +96,76 @@ async function devolverChamado(req, res) {
     }
 }
 
+async function meusAtendimentos(req, res, next) {
+    try {
+        const chamados = await chamadoService.listarChamadosDoTecnico(
+            req.usuario.id
+        );
+
+        res.render('meusAtendimentos', {
+            chamados,
+            erro: req.query.erro || null
+        });
+    } catch (erro) {
+        next(erro);
+    }
+}
+
+async function iniciarAtendimento(req, res) {
+    try {
+        await chamadoService.iniciarAtendimento(
+            Number(req.params.id),
+            req.usuario.id
+        );
+
+        res.redirect('/tecnico/atendimentos');
+    } catch (erro) {
+        res.redirect(
+            '/tecnico/atendimentos?erro=' + encodeURIComponent(erro.message)
+        );
+    }
+}
+
+async function aguardarRecurso(req, res) {
+    try {
+        await chamadoService.aguardarRecurso(
+            Number(req.params.id),
+            req.usuario.id,
+            req.body.motivo
+        );
+
+        res.redirect('/tecnico/atendimentos');
+    } catch (erro) {
+        res.redirect(
+            '/tecnico/atendimentos?erro=' + encodeURIComponent(erro.message)
+        );
+    }
+}
+
+async function retomarAtendimento(req, res) {
+    try {
+        await chamadoService.retomarAtendimento(
+            Number(req.params.id),
+            req.usuario.id
+        );
+
+        res.redirect('/tecnico/atendimentos');
+    } catch (erro) {
+        res.redirect(
+            '/tecnico/atendimentos?erro=' + encodeURIComponent(erro.message)
+        );
+    }
+}
+
 module.exports = {
     painelTecnico,
     painelGestor,
     assumirChamado,
     atribuirChamado,
     transferirChamado,
-    devolverChamado
+    devolverChamado,
+    meusAtendimentos,
+    iniciarAtendimento,
+    aguardarRecurso,
+    retomarAtendimento
 };

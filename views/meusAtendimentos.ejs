@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Meus Atendimentos</title>
+</head>
+<body>
+    <h1>Meus atendimentos</h1>
+
+    <% if (erro) { %>
+        <p style="color: red;"><%= erro %></p>
+    <% } %>
+
+    <% if (chamados.length === 0) { %>
+        <p>Nenhum chamado sob sua responsabilidade.</p>
+    <% } else { %>
+        <table border="1">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Solicitante</th>
+                    <th>Tipo</th>
+                    <th>Localização</th>
+                    <th>Descrição</th>
+                    <th>Status</th>
+                    <th>Motivo da espera</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% chamados.forEach(chamado => { %>
+                    <tr>
+                        <td><%= chamado.id %></td>
+                        <td><%= chamado.solicitante.nomeCompleto %></td>
+                        <td><%= chamado.tipo %></td>
+                        <td><%= chamado.localizacao %></td>
+                        <td><%= chamado.descricao %></td>
+                        <td><%= chamado.status %></td>
+                        <td><%= chamado.motivoEspera || '-' %></td>
+                        <td>
+                            <% if (chamado.status === 'ATRIBUIDO') { %>
+
+                                <form action="/tecnico/chamados/<%= chamado.id %>/iniciar" method="POST">
+                                    <button type="submit">Iniciar atendimento</button>
+                                </form>
+
+                            <% } else if (['EM_ANDAMENTO', 'RETOMADO'].includes(chamado.status)) { %>
+
+                                <form action="/tecnico/chamados/<%= chamado.id %>/aguardar" method="POST">
+                                    <textarea name="motivo" placeholder="Motivo da espera" required></textarea>
+                                    <button type="submit">Aguardar recurso</button>
+                                </form>
+
+                            <% } else if (chamado.status === 'AGUARDANDO_RECURSO') { %>
+
+                                <form action="/tecnico/chamados/<%= chamado.id %>/retomar" method="POST">
+                                    <button type="submit">Retomar atendimento</button>
+                                </form>
+
+                            <% } else { %>
+
+                                Sem ações disponíveis
+
+                            <% } %>
+                        </td>
+                    </tr>
+                <% }) %>
+            </tbody>
+        </table>
+    <% } %>
+
+    <p><a href="/tecnico/chamados">Chamados disponíveis</a></p>
+    <p><a href="/">Voltar ao início</a></p>
+</body>
+</html>

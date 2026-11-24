@@ -224,6 +224,56 @@ async function devolverChamado(chamadoId, gestorId) {
     );
 }
 
+async function listarChamadosDoTecnico(tecnicoId) {
+    return await chamadoRepository.listarPorTecnico(tecnicoId);
+}
+
+async function validarTecnico(tecnicoId) {
+    const tecnico = await usuarioRepository.buscarPorId(tecnicoId);
+
+    if (!tecnico || tecnico.role !== 'TECNICO') {
+        throw new Error('Somente técnicos podem realizar esta operação.');
+    }
+}
+
+async function iniciarAtendimento(chamadoId, tecnicoId) {
+    await validarTecnico(tecnicoId);
+
+    return await chamadoRepository.alterarEstado(
+        chamadoId,
+        tecnicoId,
+        ['ATRIBUIDO'],
+        'EM_ANDAMENTO'
+    );
+}
+
+async function aguardarRecurso(chamadoId, tecnicoId, motivo) {
+    await validarTecnico(tecnicoId);
+
+    if (typeof motivo !== 'string' || !motivo.trim()) {
+        throw new Error('Informe o motivo da espera.');
+    }
+
+    return await chamadoRepository.alterarEstado(
+        chamadoId,
+        tecnicoId,
+        ['EM_ANDAMENTO', 'RETOMADO'],
+        'AGUARDANDO_RECURSO',
+        motivo.trim()
+    );
+}
+
+async function retomarAtendimento(chamadoId, tecnicoId) {
+    await validarTecnico(tecnicoId);
+
+    return await chamadoRepository.alterarEstado(
+        chamadoId,
+        tecnicoId,
+        ['AGUARDANDO_RECURSO'],
+        'RETOMADO'
+    );
+}
+
 module.exports = {
     abrirChamado,
     listarMeusChamados,
@@ -234,5 +284,9 @@ module.exports = {
     listarTodosChamados,
     atribuirPeloGestor,
     transferirChamado,
-    devolverChamado
+    devolverChamado,
+    listarChamadosDoTecnico,
+    iniciarAtendimento,
+    aguardarRecurso,
+    retomarAtendimento
 };

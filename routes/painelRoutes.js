@@ -46,4 +46,32 @@ router.post(
     painelController.devolverChamado
 );
 
+router.get(
+    '/tecnico/atendimentos',
+    autenticar,
+    autorizar('TECNICO'),
+    painelController.meusAtendimentos
+);
+
+router.post(
+    '/tecnico/chamados/:id/iniciar',
+    autenticar,
+    autorizar('TECNICO'),
+    painelController.iniciarAtendimento
+);
+
+router.post(
+    '/tecnico/chamados/:id/aguardar',
+    autenticar,
+    autorizar('TECNICO'),
+    painelController.aguardarRecurso
+);
+
+router.post(
+    '/tecnico/chamados/:id/retomar',
+    autenticar,
+    autorizar('TECNICO'),
+    painelController.retomarAtendimento
+);
+
 module.exports = router;
