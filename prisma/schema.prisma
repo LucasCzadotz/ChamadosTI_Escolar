@@ -50,6 +50,8 @@ model Chamado {
 
   incidenteId Int?
   incidente   Incidente? @relation(fields: [incidenteId], references: [id])
+
+  liberadoEm DateTime?
 }
 
 model Ausencia {

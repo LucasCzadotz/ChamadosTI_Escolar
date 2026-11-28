@@ -44,16 +44,35 @@ async function buscarPorId(id) {
 }
 
 async function assumirChamado(chamadoId, tecnicoId) {
-    return await prisma.chamado.updateMany({
-        where: {
-            id: chamadoId,
-            tecnicoId: null,
-            status: 'DISPONIVEL'
-        },
-        data: {
-            tecnicoId,
-            status: 'ATRIBUIDO'
+    return await prisma.$transaction(async tx => {
+        const resultado = await tx.chamado.updateMany({
+            where: {
+                id: chamadoId,
+                tecnicoId: null,
+                status: 'DISPONIVEL'
+            },
+            data: {
+                tecnicoId,
+                status: 'ATRIBUIDO'
+            }
+        });
+
+        if (resultado.count === 1) {
+            await tx.alteracaoChamado.create({
+                data: {
+                    tipo: 'AUTOATRIBUICAO',
+                    estadoAnterior: 'DISPONIVEL',
+                    estadoNovo: 'ATRIBUIDO',
+                    responsavelAnteriorId: null,
+                    responsavelNovoId: tecnicoId,
+                    chamadoId,
+                    autorId: tecnicoId,
+                    observacao: 'Chamado assumido pelo técnico.'
+                }
+            });
         }
+
+        return resultado;
     });
 }
 
@@ -73,9 +92,10 @@ async function listarTodos() {
                 }
             }
         },
-        orderBy: {
-            criadoEm: 'asc'
-        }
+        orderBy: [
+            { criadoEm: 'asc' },
+            { id: 'asc' }
+        ]
     });
 }
 
@@ -92,23 +112,43 @@ async function listarDisponiveis() {
                 }
             }
         },
-        orderBy: {
-            criadoEm: 'asc'
-        }
+        orderBy: [
+            { criadoEm: 'asc' },
+            { id: 'asc' }
+        ]
     });
 }
 
-async function atribuirPeloGestor(chamadoId, tecnicoId) {
-    return await prisma.chamado.updateMany({
-        where: {
-            id: chamadoId,
-            status: 'DISPONIVEL',
-            tecnicoId: null
-        },
-        data: {
-            tecnicoId,
-            status: 'ATRIBUIDO'
+async function atribuirPeloGestor(chamadoId, tecnicoId, gestorId) {
+    return await prisma.$transaction(async tx => {
+        const resultado = await tx.chamado.updateMany({
+            where: {
+                id: chamadoId,
+                status: 'DISPONIVEL',
+                tecnicoId: null
+            },
+            data: {
+                tecnicoId,
+                status: 'ATRIBUIDO'
+            }
+        });
+
+        if (resultado.count === 1) {
+            await tx.alteracaoChamado.create({
+                data: {
+                    tipo: 'ATRIBUICAO',
+                    estadoAnterior: 'DISPONIVEL',
+                    estadoNovo: 'ATRIBUIDO',
+                    responsavelAnteriorId: null,
+                    responsavelNovoId: tecnicoId,
+                    chamadoId,
+                    autorId: gestorId,
+                    observacao: 'Chamado atribuído pelo gestor.'
+                }
+            });
         }
+
+        return resultado;
     });
 }
 
@@ -178,7 +218,8 @@ async function devolverChamado(chamadoId, gestorId) {
             data: {
                 tecnicoId: null,
                 status: 'DISPONIVEL',
-                motivoEspera: null
+                motivoEspera: null,
+                liberadoEm: new Date()
             }
         });
 
@@ -333,6 +374,7 @@ async function encerrarChamado(chamadoId, tecnicoId, observacaoFinal, defeitoNao
         });
     });
 }
+
 async function vincularEquipamento(chamadoId, equipamentoId, autorId) {
     return await prisma.$transaction(async tx => {
         const chamado = await tx.chamado.findUnique({

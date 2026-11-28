@@ -61,25 +61,29 @@ async function buscarMeuChamado(chamadoId, solicitanteId) {
     return chamado;
 }
 
-function estaDentroDoExpediente(data) {
-    const partes = new Intl.DateTimeFormat('en-US', {
-        timeZone: 'America/Sao_Paulo',
-        weekday: 'short',
-        hour: '2-digit',
-        minute: '2-digit',
-        hourCycle: 'h23'
-    }).formatToParts(data);
+async function estaLiberadoParaTecnico(chamado) {
+    if (chamado.status !== 'DISPONIVEL' || chamado.tecnicoId !== null) {
+        return false;
+    }
 
-    const obter = (tipo) => partes.find(parte => parte.type === tipo).value;
+    const agora = new Date();
 
-    const dia = obter('weekday');
-    const hora = Number(obter('hour'));
-    const minuto = Number(obter('minute'));
-    const horario = hora * 60 + minuto;
+    if (chamado.liberadoEm && chamado.liberadoEm <= agora) {
+        return true;
+    }
 
-    const diaUtil = !['Sat', 'Sun'].includes(dia);
+    const tempoDecorrido = agora.getTime() - chamado.criadoEm.getTime();
+    const cincoMinutos = 5 * 60 * 1000;
 
-    return diaUtil && horario >= 480 && horario < 1080;
+    if (tempoDecorrido >= cincoMinutos) {
+        return true;
+    }
+
+    const ausencia = await ausenciaRepository.buscarAusenciaNoPeriodo(
+        chamado.criadoEm
+    );
+
+    return Boolean(ausencia);
 }
 
 async function assumirChamado(chamadoId, tecnicoId) {
@@ -107,18 +111,14 @@ async function assumirChamado(chamadoId, tecnicoId) {
         throw new Error('Este chamado não está disponível.');
     }
 
-    const tempoDecorrido = Date.now() - chamado.criadoEm.getTime();
-    const cincoMinutos = 5 * 60 * 1000;
-
-
-    const abertoDuranteExpediente = estaDentroDoExpediente(chamado.criadoEm);
-    const ausencia = await ausenciaRepository.buscarAusenciaNoPeriodo(chamado.criadoEm);
-
-    if (abertoDuranteExpediente && !ausencia && tempoDecorrido < cincoMinutos) {
+    if (!await estaLiberadoParaTecnico(chamado)) {
         throw new Error('Este chamado ainda está reservado para o Gestor.');
     }
 
-    const resultado = await chamadoRepository.assumirChamado(chamadoId, tecnicoId);
+    const resultado = await chamadoRepository.assumirChamado(
+        chamadoId,
+        tecnicoId
+    );
 
     if (resultado.count === 0) {
         throw new Error('Este chamado já foi assumido por outro técnico.');
@@ -130,22 +130,10 @@ async function assumirChamado(chamadoId, tecnicoId) {
 async function listarChamadosDisponiveis() {
     const chamados = await chamadoRepository.listarDisponiveis();
 
-    return await Promise.all(chamados.map(async chamado => {
-        const tempoDecorrido = Date.now() - chamado.criadoEm.getTime();
-        const dentroDoExpediente = estaDentroDoExpediente(chamado.criadoEm);
-
-        let liberado = !dentroDoExpediente || tempoDecorrido >= 5 * 60 * 1000;
-
-        if (!liberado) {
-            const ausencia = await ausenciaRepository.buscarAusenciaNoPeriodo(chamado.criadoEm);
-            liberado = Boolean(ausencia);
-        }
-
-        return {
-            ...chamado,
-            liberado
-        };
-    }));
+    return await Promise.all(chamados.map(async chamado => ({
+        ...chamado,
+        liberado: await estaLiberadoParaTecnico(chamado)
+    })));
 }
 
 async function listarTodosChamados() {
@@ -153,8 +141,9 @@ async function listarTodosChamados() {
 }
 
 async function atribuirPeloGestor(chamadoId, tecnicoId, gestorId) {
-    if (!Number.isInteger(chamadoId) || chamadoId <= 0 ||
-        !Number.isInteger(tecnicoId) || tecnicoId <= 0) {
+    if ([chamadoId, tecnicoId, gestorId].some(
+        id => !Number.isInteger(id) || id <= 0
+    )) {
         throw new Error('Identificadores inválidos.');
     }
 
@@ -172,7 +161,8 @@ async function atribuirPeloGestor(chamadoId, tecnicoId, gestorId) {
 
     const resultado = await chamadoRepository.atribuirPeloGestor(
         chamadoId,
-        tecnicoId
+        tecnicoId,
+        gestorId
     );
 
     if (resultado.count === 0) {
@@ -310,6 +300,7 @@ async function encerrarChamado(chamadoId, tecnicoId, observacaoFinal, defeitoNao
         defeitoNaoReproduzido === true
     );
 }
+
 async function vincularEquipamento(chamadoId, equipamentoId, autorId) {
     if ([chamadoId, equipamentoId, autorId].some(
         id => !Number.isInteger(id) || id <= 0
@@ -342,7 +333,6 @@ module.exports = {
     abrirChamado,
     listarMeusChamados,
     buscarMeuChamado,
-    estaDentroDoExpediente,
     assumirChamado,
     listarChamadosDisponiveis,
     listarTodosChamados,
