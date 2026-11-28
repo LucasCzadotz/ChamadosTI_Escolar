@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciamento de usuários</title>
+</head>
+<body>
+
+    <h1>Gerenciamento de usuários</h1>
+
+    <% if (erro) { %>
+        <p style="color: red;"><%= erro %></p>
+    <% } %>
+
+    <% if (sucesso) { %>
+        <p style="color: green;">Técnico cadastrado com sucesso.</p>
+    <% } %>
+
+    <h2>Cadastrar técnico</h2>
+
+    <form action="/gestor/usuarios/tecnicos" method="POST">
+
+        <p>
+            <label for="nomeCompleto">Nome completo:</label>
+            <input
+                type="text"
+                id="nomeCompleto"
+                name="nomeCompleto"
+                required
+            >
+        </p>
+
+        <p>
+            <label for="email">E-mail:</label>
+            <input
+                type="email"
+                id="email"
+                name="email"
+                required
+            >
+        </p>
+
+        <p>
+            <label for="senha">Senha:</label>
+            <input
+                type="password"
+                id="senha"
+                name="senha"
+                minlength="8"
+                required
+            >
+        </p>
+
+        <p>A senha deve possuir pelo menos 8 caracteres.</p>
+
+        <button type="submit">Cadastrar técnico</button>
+
+    </form>
+
+    <hr>
+
+    <h2>Usuários cadastrados</h2>
+
+    <p>Total de usuários: <%= usuarios.length %></p>
+
+    <% if (usuarios.length === 0) { %>
+
+        <p>Nenhum usuário cadastrado.</p>
+
+    <% } else { %>
+
+        <table border="1">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nome completo</th>
+                    <th>E-mail</th>
+                    <th>Perfil</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <% usuarios.forEach(usuario => { %>
+
+                    <tr>
+                        <td><%= usuario.id %></td>
+                        <td><%= usuario.nomeCompleto %></td>
+                        <td><%= usuario.email %></td>
+                        <td><%= usuario.role %></td>
+                    </tr>
+
+                <% }) %>
+
+            </tbody>
+        </table>
+
+    <% } %>
+
+    <p><a href="/">Voltar ao início</a></p>
+
+</body>
+</html>

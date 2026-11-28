@@ -67,6 +67,19 @@ async function consultarHistorico(chamadoId) {
                     nomeCompleto: true
                 }
             },
+            intervencoes: {
+                include: {
+                    tecnico: {
+                        select: {
+                            nomeCompleto: true
+                        }
+                    }
+                },
+                orderBy: [
+                    { criadoEm: 'asc' },
+                    { id: 'asc' }
+                ]
+            },
             alteracoes: {
                 include: {
                     autor: {

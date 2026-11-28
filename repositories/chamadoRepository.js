@@ -30,18 +30,6 @@ async function buscarPorId(id) {
                     id: true,
                     nomeCompleto: true
                 }
-            },
-            intervencoes: {
-                include: {
-                    tecnico: {
-                        select: {
-                            nomeCompleto: true
-                        }
-                    }
-                },
-                orderBy: {
-                    criadoEm: 'asc'
-                }
             }
         }
     });
@@ -331,7 +319,7 @@ async function alterarEstado(chamadoId, tecnicoId, estadosPermitidos, novoEstado
     });
 }
 
-async function encerrarChamado(chamadoId, tecnicoId, observacaoFinal, defeitoNaoReproduzido) {
+async function encerrarChamado(chamadoId, tecnicoId, observacaoFinal) {
     return await prisma.$transaction(async tx => {
         const chamado = await tx.chamado.findUnique({
             where: { id: chamadoId }
@@ -341,7 +329,7 @@ async function encerrarChamado(chamadoId, tecnicoId, observacaoFinal, defeitoNao
             throw new Error('Chamado não encontrado ou sem permissão.');
         }
 
-        if (!['EM_ANDAMENTO', 'RETOMADO'].includes(chamado.status)) {
+        if (chamado.status !== 'EM_ANDAMENTO') {
             throw new Error('Estado incompatível com o encerramento.');
         }
 
@@ -354,7 +342,6 @@ async function encerrarChamado(chamadoId, tecnicoId, observacaoFinal, defeitoNao
             data: {
                 status: 'ENCERRADO',
                 observacaoFinal,
-                defeitoNaoReproduzido,
                 encerradoEm: new Date(),
                 motivoEspera: null
             }

@@ -1,8 +1,17 @@
-
 const prisma = require('../config/prisma');
 
 async function listarTodos() {
-    return await prisma.usuario.findMany();
+    return await prisma.usuario.findMany({
+        select: {
+            id: true,
+            nomeCompleto: true,
+            email: true,
+            role: true
+        },
+        orderBy: {
+            nomeCompleto: 'asc'
+        }
+    });
 }
 
 async function buscarPorEmail(email) {
@@ -16,7 +25,6 @@ async function buscarPorId(id) {
         where: { id }
     });
 }
-
 
 async function cadastrar(dados) {
     return await prisma.usuario.create({

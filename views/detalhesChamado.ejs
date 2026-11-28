@@ -1,37 +1,35 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-
 <head>
     <meta charset="UTF-8">
     <title>Detalhes do Chamado</title>
 </head>
-
 <body>
-    <h1>Chamado #<%= chamado.id %>
-    </h1>
 
-    <p><strong>Tipo:</strong>
-        <%= chamado.tipo %>
-    </p>
-    <p><strong>Localização:</strong>
-        <%= chamado.localizacao %>
-    </p>
+    <h1>Chamado #<%= chamado.id %></h1>
+
+    <p><strong>Tipo:</strong> <%= chamado.tipo %></p>
+
+    <p><strong>Localização:</strong> <%= chamado.localizacao %></p>
+
     <p>
         <strong>Equipamento:</strong>
 
         <% if (chamado.equipamento) { %>
+
             <%= chamado.equipamento.descricao %> -
-                Patrimônio <%= chamado.equipamento.patrimonio %>
-                    <% } else { %>
-                        Não informado
-                        <% } %>
+            Patrimônio <%= chamado.equipamento.patrimonio %>
+
+        <% } else { %>
+
+            Não informado
+
+        <% } %>
     </p>
-    <p><strong>Descrição:</strong>
-        <%= chamado.descricao %>
-    </p>
-    <p><strong>Status:</strong>
-        <%= chamado.status %>
-    </p>
+
+    <p><strong>Descrição:</strong> <%= chamado.descricao %></p>
+
+    <p><strong>Status:</strong> <%= chamado.status %></p>
 
     <p>
         <strong>Aberto em:</strong>
@@ -43,50 +41,24 @@
         <%= chamado.tecnico ? chamado.tecnico.nomeCompleto : 'Aguardando atribuição' %>
     </p>
 
-    <h2>Histórico de atendimento</h2>
+    <% if (chamado.status === 'ENCERRADO') { %>
 
-    <% if (chamado.intervencoes.length===0) { %>
-        <p>Nenhuma intervenção registrada.</p>
-        <% } else { %>
-            <% chamado.intervencoes.forEach(intervencao=> { %>
-                <div>
-                    <p>
-                        <strong>
-                            <%= intervencao.tecnico.nomeCompleto %>
-                        </strong>
-                        - <%= intervencao.criadoEm.toLocaleString('pt-BR') %>
-                    </p>
+        <h2>Conclusão do atendimento</h2>
 
-                    <p>
-                        <%= intervencao.descricao %>
-                    </p>
-                </div>
-                <hr>
-                <% }) %>
-                    <% } %>
+        <p><%= chamado.observacaoFinal %></p>
 
-                        <% if (chamado.status==='ENCERRADO' ) { %>
+        <% if (chamado.encerradoEm) { %>
 
-                            <h2>Conclusão do atendimento</h2>
+            <p>
+                <strong>Encerrado em:</strong>
+                <%= chamado.encerradoEm.toLocaleString('pt-BR') %>
+            </p>
 
-                            <p>
-                                <%= chamado.observacaoFinal %>
-                            </p>
+        <% } %>
 
-                            <% if (chamado.defeitoNaoReproduzido) { %>
-                                <p>O defeito informado não foi reproduzido durante os testes.</p>
-                                <% } %>
+    <% } %>
 
-                                    <% if (chamado.encerradoEm) { %>
-                                        <p>
-                                            <strong>Encerrado em:</strong>
-                                            <%= chamado.encerradoEm.toLocaleString('pt-BR') %>
-                                        </p>
-                                        <% } %>
+    <p><a href="/chamados/meus">Voltar aos meus chamados</a></p>
 
-                                            <% } %>
-
-                                                <p><a href="/chamados/meus">Voltar aos meus chamados</a></p>
 </body>
-
 </html>

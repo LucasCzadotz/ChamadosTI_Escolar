@@ -179,7 +179,6 @@ async function encerrarChamado(req, res) {
             Number(req.params.id),
             req.usuario.id,
             req.body.observacaoFinal,
-            req.body.defeitoNaoReproduzido === 'on'
         );
 
         res.redirect('/tecnico/atendimentos');

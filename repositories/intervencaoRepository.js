@@ -10,7 +10,7 @@ async function cadastrar(chamadoId, tecnicoId, descricao) {
             throw new Error('Chamado não encontrado ou sem permissão.');
         }
 
-        if (!['EM_ANDAMENTO', 'RETOMADO'].includes(chamado.status)) {
+        if (chamado.status !== 'EM_ANDAMENTO') {
             throw new Error('Estado incompatível com o registro de intervenção.');
         }
 

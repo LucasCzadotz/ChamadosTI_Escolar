@@ -5,6 +5,7 @@
     <title>Histórico administrativo</title>
 </head>
 <body>
+
     <h1>Histórico administrativo do chamado #<%= chamado.id %></h1>
 
     <p><strong>Solicitante:</strong> <%= chamado.solicitante.nomeCompleto %></p>
@@ -21,7 +22,7 @@
 
     <hr>
 
-    <h2>Alterações registradas</h2>
+    <h2>Alterações administrativas</h2>
 
     <% if (chamado.alteracoes.length === 0) { %>
 
@@ -67,6 +68,66 @@
 
     <% } %>
 
+    <hr>
+
+    <h2>Intervenções técnicas</h2>
+
+    <% if (chamado.intervencoes.length === 0) { %>
+
+        <p>Nenhuma intervenção registrada.</p>
+
+    <% } else { %>
+
+        <table border="1">
+            <thead>
+                <tr>
+                    <th>Data</th>
+                    <th>Técnico</th>
+                    <th>Descrição</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <% chamado.intervencoes.forEach(intervencao => { %>
+
+                    <tr>
+                        <td><%= intervencao.criadoEm.toLocaleString('pt-BR') %></td>
+                        <td><%= intervencao.tecnico.nomeCompleto %></td>
+                        <td><%= intervencao.descricao %></td>
+                    </tr>
+
+                <% }) %>
+
+            </tbody>
+        </table>
+
+    <% } %>
+
+    <% if (chamado.status === 'ENCERRADO') { %>
+
+        <hr>
+
+        <h2>Conclusão do atendimento</h2>
+
+        <p>
+            <strong>Observação final:</strong>
+            <%= chamado.observacaoFinal %>
+        </p>
+
+        <% if (chamado.encerradoEm) { %>
+
+            <p>
+                <strong>Encerramento:</strong>
+                <%= chamado.encerradoEm.toLocaleString('pt-BR') %>
+            </p>
+
+        <% } %>
+
+    <% } %>
+
+    <hr>
+
     <p>
         <a href="/chamados/<%= chamado.id %>/classificacao">
             Corrigir classificação
@@ -80,5 +141,6 @@
     </p>
 
     <p><a href="/gestor/chamados">Voltar ao painel do gestor</a></p>
+
 </body>
 </html>

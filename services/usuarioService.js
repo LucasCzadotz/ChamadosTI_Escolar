@@ -1,9 +1,9 @@
-
 const bcrypt = require('bcrypt');
 const usuarioRepository = require('../repositories/usuarioRepository');
 
 async function cadastrarUsuario(dados) {
     const { nomeCompleto, email, senha, role } = dados;
+
     if (!nomeCompleto || !email || !senha || !role) {
         throw new Error('Todos os campos são obrigatórios.');
     }
@@ -34,6 +34,35 @@ async function cadastrarUsuario(dados) {
     return usuarioSemSenha;
 }
 
+async function listarUsuarios() {
+    return await usuarioRepository.listarTodos();
+}
+
+async function cadastrarTecnico(dados) {
+    const { nomeCompleto, email, senha } = dados;
+
+    if (typeof nomeCompleto !== 'string' || !nomeCompleto.trim()) {
+        throw new Error('Informe o nome completo.');
+    }
+
+    if (typeof email !== 'string' || !email.trim()) {
+        throw new Error('Informe o e-mail.');
+    }
+
+    if (typeof senha !== 'string' || senha.length < 8) {
+        throw new Error('A senha deve possuir pelo menos 8 caracteres.');
+    }
+
+    return await cadastrarUsuario({
+        nomeCompleto: nomeCompleto.trim(),
+        email: email.trim(),
+        senha,
+        role: 'TECNICO'
+    });
+}
+
 module.exports = {
-    cadastrarUsuario
+    cadastrarUsuario,
+    listarUsuarios,
+    cadastrarTecnico
 };

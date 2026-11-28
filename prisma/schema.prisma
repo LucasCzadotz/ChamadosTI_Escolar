@@ -31,7 +31,6 @@ model Chamado {
   motivoEspera          String?
   alteracoes            AlteracaoChamado[]
   observacaoFinal       String?
-  defeitoNaoReproduzido Boolean            @default(false)
   encerradoEm           DateTime?
   intervencoes          Intervencao[]
 

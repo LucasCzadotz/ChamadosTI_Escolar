@@ -22,7 +22,46 @@ async function cadastrarUsuario(req, res) {
     }
 }
 
+async function listarUsuarios(req, res, next) {
+    try {
+        const usuarios = await usuarioService.listarUsuarios();
+
+        res.render('usuarios', {
+            usuarios,
+            erro: null,
+            sucesso: req.query.sucesso === '1'
+        });
+
+    } catch (erro) {
+        next(erro);
+    }
+}
+
+async function cadastrarTecnico(req, res, next) {
+    try {
+        await usuarioService.cadastrarTecnico(req.body);
+
+        res.redirect('/gestor/usuarios?sucesso=1');
+
+    } catch (erro) {
+        try {
+            const usuarios = await usuarioService.listarUsuarios();
+
+            res.status(400).render('usuarios', {
+                usuarios,
+                erro: erro.message,
+                sucesso: false
+            });
+
+        } catch (erro) {
+            next(erro);
+        }
+    }
+}
+
 module.exports = {
     exibirCadastro,
-    cadastrarUsuario
+    cadastrarUsuario,
+    listarUsuarios,
+    cadastrarTecnico
 };

@@ -268,7 +268,7 @@ async function aguardarRecurso(chamadoId, tecnicoId, motivo) {
     return await chamadoRepository.alterarEstado(
         chamadoId,
         tecnicoId,
-        ['EM_ANDAMENTO', 'RETOMADO'],
+        ['EM_ANDAMENTO'],
         'AGUARDANDO_RECURSO',
         motivo.trim()
     );
@@ -281,7 +281,7 @@ async function retomarAtendimento(chamadoId, tecnicoId) {
         chamadoId,
         tecnicoId,
         ['AGUARDANDO_RECURSO'],
-        'RETOMADO'
+        'EM_ANDAMENTO'
     );
 }
 
@@ -303,22 +303,21 @@ async function registrarIntervencao(chamadoId, tecnicoId, descricao) {
     );
 }
 
-async function encerrarChamado(chamadoId, tecnicoId, observacaoFinal, defeitoNaoReproduzido) {
+async function encerrarChamado(chamadoId, tecnicoId, observacaoFinal) {
     await validarTecnico(tecnicoId);
 
     if (!Number.isInteger(chamadoId) || chamadoId <= 0) {
         throw new Error('Chamado inválido.');
     }
 
-    if (typeof observacaoFinal !== 'string' || observacaoFinal.trim().length < 100) {
-        throw new Error('A observação final deve possuir pelo menos 100 caracteres.');
+    if (typeof observacaoFinal !== 'string' || observacaoFinal.trim().length < 20) {
+        throw new Error('A observação final deve possuir pelo menos 20 caracteres.');
     }
 
     return await chamadoRepository.encerrarChamado(
         chamadoId,
         tecnicoId,
-        observacaoFinal.trim(),
-        defeitoNaoReproduzido === true
+        observacaoFinal.trim()
     );
 }
 
