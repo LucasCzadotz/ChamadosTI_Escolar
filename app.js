@@ -13,6 +13,8 @@ const ausenciaRoutes = require('./routes/ausenciaRoutes');
 const painelRoutes = require('./routes/painelRoutes');
 const equipamentoRoutes = require('./routes/equipamentoRoutes');
 const vinculoRoutes = require('./routes/vinculoRoutes');
+const incidenteRoutes = require('./routes/incidenteRoutes');
+const classificacaoRoutes = require('./routes/classificacaoRoutes');
 
 const app = express();
 
@@ -30,6 +32,8 @@ app.use('/', authRoutes);
 app.use('/', chamadoRoutes);
 app.use(equipamentoRoutes);
 app.use(vinculoRoutes);
+app.use(incidenteRoutes);
+app.use(classificacaoRoutes);
 
 app.listen(3000, () => {
     console.log('Servidor rodando em http://localhost:3000');

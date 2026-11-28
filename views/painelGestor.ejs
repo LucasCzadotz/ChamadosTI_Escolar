@@ -19,6 +19,10 @@
         <a href="/equipamentos">Gerenciar equipamentos</a>
     </p>
 
+    <p>
+        <a href="/gestor/incidentes">Gerenciar incidentes</a>
+    </p>
+
     <h2>Todos os chamados</h2>
 
     <% if (chamados.length === 0) { %>
@@ -148,6 +152,18 @@
                             <p>
                                 <a href="/chamados/<%= chamado.id %>/vinculos">
                                     Equipamento e recorrência
+                                </a>
+                            </p>
+
+                            <p>
+                                <a href="/chamados/<%= chamado.id %>/classificacao">
+                                    Corrigir classificação
+                                </a>
+                            </p>
+
+                            <p>
+                                <a href="/gestor/chamados/<%= chamado.id %>/historico">
+                                    Histórico administrativo
                                 </a>
                             </p>
 

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Gerenciar incidentes</title>
+</head>
+<body>
+    <h1>Gerenciar incidentes</h1>
+
+    <% if (erro) { %>
+        <p style="color: red;"><%= erro %></p>
+    <% } %>
+
+    <h2>Cadastrar incidente</h2>
+
+    <form action="/gestor/incidentes" method="POST">
+
+        <label for="titulo">Título:</label>
+        <br>
+
+        <input type="text" id="titulo" name="titulo" required>
+
+        <br><br>
+
+        <label for="descricao">Descrição:</label>
+        <br>
+
+        <textarea
+            id="descricao"
+            name="descricao"
+            rows="5"
+            cols="50"
+            required
+        ></textarea>
+
+        <br><br>
+
+        <button type="submit">Criar incidente</button>
+
+    </form>
+
+    <hr>
+
+    <h2>Incidentes registrados</h2>
+
+    <% if (incidentes.length === 0) { %>
+
+        <p>Nenhum incidente registrado.</p>
+
+    <% } else { %>
+
+        <table border="1">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Título</th>
+                    <th>Gestor</th>
+                    <th>Status</th>
+                    <th>Chamados vinculados</th>
+                    <th>Data de abertura</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <% incidentes.forEach(incidente => { %>
+
+                    <tr>
+                        <td><%= incidente.id %></td>
+                        <td><%= incidente.titulo %></td>
+                        <td><%= incidente.gestor.nomeCompleto %></td>
+                        <td><%= incidente.status %></td>
+                        <td><%= incidente._count.chamados %></td>
+                        <td><%= incidente.criadoEm.toLocaleString('pt-BR') %></td>
+                        <td>
+                            <a href="/gestor/incidentes/<%= incidente.id %>">
+                                Visualizar
+                            </a>
+                        </td>
+                    </tr>
+
+                <% }) %>
+
+            </tbody>
+        </table>
+
+    <% } %>
+
+    <p><a href="/gestor/chamados">Voltar ao painel do gestor</a></p>
+    <p><a href="/">Voltar ao início</a></p>
+</body>
+</html>

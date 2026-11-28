@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Detalhes do incidente</title>
+</head>
+<body>
+    <h1>Incidente #<%= incidente.id %></h1>
+
+    <% if (erro) { %>
+        <p style="color: red;"><%= erro %></p>
+    <% } %>
+
+    <p><strong>Título:</strong> <%= incidente.titulo %></p>
+    <p><strong>Descrição:</strong> <%= incidente.descricao %></p>
+    <p><strong>Gestor:</strong> <%= incidente.gestor.nomeCompleto %></p>
+    <p><strong>Status:</strong> <%= incidente.status %></p>
+    <p><strong>Abertura:</strong> <%= incidente.criadoEm.toLocaleString('pt-BR') %></p>
+
+    <% if (incidente.encerradoEm) { %>
+
+        <p>
+            <strong>Encerramento:</strong>
+            <%= incidente.encerradoEm.toLocaleString('pt-BR') %>
+        </p>
+
+    <% } %>
+
+    <hr>
+
+    <% if (incidente.status === 'ABERTO') { %>
+
+        <h2>Vincular chamado</h2>
+
+        <% if (chamadosDisponiveis.length === 0) { %>
+
+            <p>Nenhum chamado disponível para vinculação.</p>
+
+        <% } else { %>
+
+            <form action="/gestor/incidentes/<%= incidente.id %>/vincular" method="POST">
+
+                <label for="chamadoId">Chamado:</label>
+
+                <select id="chamadoId" name="chamadoId" required>
+
+                    <option value="">Selecione um chamado</option>
+
+                    <% chamadosDisponiveis.forEach(chamado => { %>
+
+                        <option value="<%= chamado.id %>">
+                            #<%= chamado.id %> -
+                            <%= chamado.localizacao %> -
+                            <%= chamado.descricao %>
+                        </option>
+
+                    <% }) %>
+
+                </select>
+
+                <button type="submit">Vincular</button>
+
+            </form>
+
+        <% } %>
+
+        <hr>
+
+    <% } %>
+
+    <h2>Chamados vinculados (<%= incidente.chamados.length %>)</h2>
+
+    <% if (incidente.chamados.length === 0) { %>
+
+        <p>Nenhum chamado vinculado.</p>
+
+    <% } else { %>
+
+        <table border="1">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Tipo</th>
+                    <th>Localização</th>
+                    <th>Descrição</th>
+                    <th>Status</th>
+                    <th>Responsável</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <% incidente.chamados.forEach(chamado => { %>
+
+                    <tr>
+                        <td><%= chamado.id %></td>
+                        <td><%= chamado.tipo %></td>
+                        <td><%= chamado.localizacao %></td>
+                        <td><%= chamado.descricao %></td>
+                        <td><%= chamado.status %></td>
+
+                        <td>
+                            <%= chamado.tecnico ? chamado.tecnico.nomeCompleto : 'Não atribuído' %>
+                        </td>
+
+                        <td>
+
+                            <% if (incidente.status === 'ABERTO') { %>
+
+                                <form action="/gestor/incidentes/<%= incidente.id %>/desvincular/<%= chamado.id %>" method="POST">
+
+                                    <button type="submit">Desvincular</button>
+
+                                </form>
+
+                            <% } else { %>
+
+                                <p>Incidente encerrado.</p>
+
+                            <% } %>
+
+                        </td>
+                    </tr>
+
+                <% }) %>
+
+            </tbody>
+        </table>
+
+    <% } %>
+
+    <% if (incidente.status === 'ABERTO') { %>
+
+        <hr>
+
+        <h2>Encerrar incidente</h2>
+
+        <p>
+            O encerramento deste incidente não altera o status
+            dos chamados vinculados.
+        </p>
+
+        <form action="/gestor/incidentes/<%= incidente.id %>/encerrar" method="POST">
+
+            <button type="submit">Encerrar incidente</button>
+
+        </form>
+
+    <% } %>
+
+    <p><a href="/gestor/incidentes">Voltar aos incidentes</a></p>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Histórico administrativo</title>
+</head>
+<body>
+    <h1>Histórico administrativo do chamado #<%= chamado.id %></h1>
+
+    <p><strong>Solicitante:</strong> <%= chamado.solicitante.nomeCompleto %></p>
+    <p><strong>Tipo:</strong> <%= chamado.tipo %></p>
+    <p><strong>Localização:</strong> <%= chamado.localizacao %></p>
+    <p><strong>Descrição:</strong> <%= chamado.descricao %></p>
+    <p><strong>Status atual:</strong> <%= chamado.status %></p>
+    <p><strong>Abertura:</strong> <%= chamado.criadoEm.toLocaleString('pt-BR') %></p>
+
+    <p>
+        <strong>Responsável atual:</strong>
+        <%= chamado.tecnico ? chamado.tecnico.nomeCompleto : 'Não atribuído' %>
+    </p>
+
+    <hr>
+
+    <h2>Alterações registradas</h2>
+
+    <% if (chamado.alteracoes.length === 0) { %>
+
+        <p>Nenhuma alteração administrativa registrada.</p>
+
+    <% } else { %>
+
+        <table border="1">
+            <thead>
+                <tr>
+                    <th>Data</th>
+                    <th>Autor</th>
+                    <th>Perfil</th>
+                    <th>Alteração</th>
+                    <th>Estado anterior</th>
+                    <th>Novo estado</th>
+                    <th>Responsável anterior (ID)</th>
+                    <th>Novo responsável (ID)</th>
+                    <th>Observação</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <% chamado.alteracoes.forEach(alteracao => { %>
+
+                    <tr>
+                        <td><%= alteracao.criadoEm.toLocaleString('pt-BR') %></td>
+                        <td><%= alteracao.autor.nomeCompleto %></td>
+                        <td><%= alteracao.autor.role %></td>
+                        <td><%= alteracao.tipo %></td>
+                        <td><%= alteracao.estadoAnterior || '-' %></td>
+                        <td><%= alteracao.estadoNovo || '-' %></td>
+                        <td><%= alteracao.responsavelAnteriorId ?? '-' %></td>
+                        <td><%= alteracao.responsavelNovoId ?? '-' %></td>
+                        <td><%= alteracao.observacao || '-' %></td>
+                    </tr>
+
+                <% }) %>
+
+            </tbody>
+        </table>
+
+    <% } %>
+
+    <p>
+        <a href="/chamados/<%= chamado.id %>/classificacao">
+            Corrigir classificação
+        </a>
+    </p>
+
+    <p>
+        <a href="/chamados/<%= chamado.id %>/vinculos">
+            Equipamento e recorrência
+        </a>
+    </p>
+
+    <p><a href="/gestor/chamados">Voltar ao painel do gestor</a></p>
+</body>
+</html>

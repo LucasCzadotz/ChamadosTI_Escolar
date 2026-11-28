@@ -32,11 +32,11 @@
                 <% } %>
 
                 <p>
-                    <a href="/chamados/<%= chamado.id %>/vinculos">
-                        Equipamento e recorrência
-                    </a>
+                    <a href="/chamados/<%= chamado.id %>/vinculos">Equipamento e recorrência</a>
                 </p>
-
+                <p>
+                    <a href="/chamados/<%= chamado.id %>/classificacao">Corrigir classificação</a>
+                </p>
                 <h3>Intervenções realizadas</h3>
 
                 <% if (!chamado.intervencoes || chamado.intervencoes.length === 0) { %>

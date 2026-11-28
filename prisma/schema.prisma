@@ -15,9 +15,10 @@ model Usuario {
   alteracoesRealizadas AlteracaoChamado[]
   intervencoes         Intervencao[]
 
-  chamadosAbertos    Chamado[]  @relation("Solicitante")
-  chamadosAtribuidos Chamado[]  @relation("TecnicoResponsavel")
+  chamadosAbertos    Chamado[]   @relation("Solicitante")
+  chamadosAtribuidos Chamado[]   @relation("TecnicoResponsavel")
   ausencias          Ausencia[]
+  incidentes         Incidente[]
 }
 
 model Chamado {
@@ -46,6 +47,9 @@ model Chamado {
   chamadoAnteriorId Int?
   chamadoAnterior   Chamado?  @relation("Recorrencia", fields: [chamadoAnteriorId], references: [id])
   recorrencias      Chamado[] @relation("Recorrencia")
+
+  incidenteId Int?
+  incidente   Incidente? @relation(fields: [incidenteId], references: [id])
 }
 
 model Ausencia {
@@ -91,5 +95,17 @@ model Equipamento {
   patrimonio  String    @unique
   descricao   String
   localizacao String
+  chamados    Chamado[]
+}
+
+model Incidente {
+  id          Int       @id @default(autoincrement())
+  titulo      String
+  descricao   String
+  status      String    @default("ABERTO")
+  criadoEm    DateTime  @default(now())
+  encerradoEm DateTime?
+  gestorId    Int
+  gestor      Usuario   @relation(fields: [gestorId], references: [id])
   chamados    Chamado[]
 }
