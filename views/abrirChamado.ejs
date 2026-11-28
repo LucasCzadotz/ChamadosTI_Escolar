@@ -16,36 +16,88 @@
     <form action="/chamados" method="POST">
 
         <label for="tipo">Tipo de chamado:</label>
+
         <select name="tipo" id="tipo" required>
             <option value="">Selecione</option>
-            <option value="PROBLEMA_TECNICO">Problema técnico</option>
-            <option value="PEDIDO_ORIENTACAO">Pedido de orientação</option>
-            <option value="PROBLEMA_COLETIVO">Problema coletivo</option>
-            <option value="NAO_SEI_AO_CERTO">Não sei ao certo</option>
+
+            <option value="PROBLEMA_TECNICO"
+                <%= dados.tipo === 'PROBLEMA_TECNICO' ? 'selected' : '' %>>
+                Problema técnico
+            </option>
+
+            <option value="PEDIDO_ORIENTACAO"
+                <%= dados.tipo === 'PEDIDO_ORIENTACAO' ? 'selected' : '' %>>
+                Pedido de orientação
+            </option>
+
+            <option value="PROBLEMA_COLETIVO"
+                <%= dados.tipo === 'PROBLEMA_COLETIVO' ? 'selected' : '' %>>
+                Problema coletivo
+            </option>
+
+            <option value="NAO_SEI_AO_CERTO"
+                <%= dados.tipo === 'NAO_SEI_AO_CERTO' ? 'selected' : '' %>>
+                Não sei ao certo
+            </option>
+        </select>
+
+        <label for="equipamentoId">Equipamento (opcional):</label>
+
+        <select name="equipamentoId" id="equipamentoId">
+
+            <option value="">Nenhum equipamento / Não sei informar</option>
+
+            <% equipamentos.forEach(equipamento => { %>
+
+                <option
+                    value="<%= equipamento.id %>"
+                    data-localizacao="<%= equipamento.localizacao %>"
+                    <%= Number(dados.equipamentoId) === equipamento.id ? 'selected' : '' %>
+                >
+                    <%= equipamento.descricao %> -
+                    Patrimônio <%= equipamento.patrimonio %>
+                </option>
+
+            <% }) %>
+
         </select>
 
         <label for="localizacao">Localização:</label>
+
         <input
             type="text"
             name="localizacao"
             id="localizacao"
             placeholder="Ex.: Laboratório 2"
+            value="<%= dados.localizacao || '' %>"
             required
         >
 
         <label for="descricao">Descrição do problema:</label>
+
         <textarea
             name="descricao"
             id="descricao"
             rows="5"
             required
-        ></textarea>
+        ><%= dados.descricao || '' %></textarea>
 
         <button type="submit">Abrir chamado</button>
 
     </form>
 
     <a href="/">Voltar</a>
+
+    <script>
+        const equipamento = document.getElementById('equipamentoId');
+        const localizacao = document.getElementById('localizacao');
+
+        equipamento.addEventListener('change', () => {
+            const selecionado = equipamento.options[equipamento.selectedIndex];
+
+            localizacao.value = selecionado.dataset.localizacao || '';
+        });
+    </script>
 
 </body>
 </html>

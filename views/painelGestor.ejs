@@ -70,6 +70,7 @@
                             <th>Solicitante</th>
                             <th>Tipo</th>
                             <th>Localização</th>
+                            <th>Equipamento</th>
                             <th>Descrição</th>
                             <th>Status</th>
                             <th>Abertura</th>
@@ -87,7 +88,23 @@
                                 <td><%= chamado.solicitante.nomeCompleto %></td>
                                 <td><%= chamado.tipo %></td>
                                 <td><%= chamado.localizacao %></td>
-                                <td><%= chamado.descricao %></td>
+
+                                <td>
+                                    <% if (chamado.equipamento) { %>
+                                        <%= chamado.equipamento.descricao %> -
+                                        Patrimônio <%= chamado.equipamento.patrimonio %>
+                                    <% } else { %>
+                                        Não informado
+                                    <% } %>
+                                </td>
+
+                                <td>
+                                    <details>
+                                        <summary>Visualizar descrição</summary>
+                                        <p><%= chamado.descricao %></p>
+                                    </details>
+                                </td>
+
                                 <td><%= chamado.status %></td>
                                 <td><%= chamado.criadoEm.toLocaleString('pt-BR') %></td>
 

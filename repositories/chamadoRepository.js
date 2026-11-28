@@ -11,6 +11,9 @@ async function listarPorSolicitante(solicitanteId) {
         where: {
             solicitanteId
         },
+        include: {
+            equipamento: true
+        },
         orderBy: {
             criadoEm: 'desc'
         }
@@ -21,6 +24,7 @@ async function buscarPorId(id) {
     return await prisma.chamado.findUnique({
         where: { id },
         include: {
+            equipamento: true,
             tecnico: {
                 select: {
                     id: true,
@@ -79,6 +83,7 @@ async function assumirChamado(chamadoId, tecnicoId) {
 async function listarTodos() {
     return await prisma.chamado.findMany({
         include: {
+            equipamento: true,
             solicitante: {
                 select: {
                     id: true,
@@ -106,6 +111,7 @@ async function listarDisponiveis() {
             tecnicoId: null
         },
         include: {
+            equipamento: true,
             solicitante: {
                 select: {
                     nomeCompleto: true
@@ -251,6 +257,7 @@ async function listarPorTecnico(tecnicoId) {
             tecnicoId
         },
         include: {
+            equipamento: true,
             solicitante: {
                 select: {
                     nomeCompleto: true
@@ -378,7 +385,10 @@ async function encerrarChamado(chamadoId, tecnicoId, observacaoFinal, defeitoNao
 async function vincularEquipamento(chamadoId, equipamentoId, autorId) {
     return await prisma.$transaction(async tx => {
         const chamado = await tx.chamado.findUnique({
-            where: { id: chamadoId }
+            where: { id: chamadoId },
+            include: {
+                equipamento: true
+            }
         });
 
         const autor = await tx.usuario.findUnique({
@@ -400,8 +410,14 @@ async function vincularEquipamento(chamadoId, equipamentoId, autorId) {
             return chamado;
         }
 
-        if (chamado.equipamentoId !== null) {
-            throw new Error('O chamado já possui um equipamento vinculado.');
+        const recorrencias = await tx.chamado.count({
+            where: {
+                chamadoAnteriorId: chamadoId
+            }
+        });
+
+        if (chamado.chamadoAnteriorId !== null || recorrencias > 0) {
+            throw new Error('Não é possível alterar o equipamento de um chamado com vínculos de recorrência.');
         }
 
         const equipamento = await tx.equipamento.findUnique({
@@ -417,12 +433,18 @@ async function vincularEquipamento(chamadoId, equipamentoId, autorId) {
             data: { equipamentoId }
         });
 
+        const alteracao = chamado.equipamentoId !== null;
+
         await tx.alteracaoChamado.create({
             data: {
-                tipo: 'VINCULO_EQUIPAMENTO',
+                tipo: alteracao
+                    ? 'CORRECAO_EQUIPAMENTO'
+                    : 'VINCULO_EQUIPAMENTO',
                 chamadoId,
                 autorId,
-                observacao: `Equipamento vinculado: ${equipamento.patrimonio}`
+                observacao: alteracao
+                    ? `Equipamento anterior: ${chamado.equipamento.patrimonio}. Novo equipamento: ${equipamento.patrimonio}.`
+                    : `Equipamento vinculado: ${equipamento.patrimonio}`
             }
         });
 

@@ -21,6 +21,8 @@
                     <th>Solicitante</th>
                     <th>Tipo</th>
                     <th>Localização</th>
+                    <th>Equipamento</th>
+                    <th>Descrição</th>
                     <th>Abertura</th>
                     <th>Situação</th>
                     <th>Ação</th>
@@ -33,6 +35,20 @@
                         <td><%= chamado.solicitante.nomeCompleto %></td>
                         <td><%= chamado.tipo %></td>
                         <td><%= chamado.localizacao %></td>
+                        <td>
+                            <% if (chamado.equipamento) { %>
+                                <%= chamado.equipamento.patrimonio %> -
+                                <%= chamado.equipamento.descricao %>
+                            <% } else { %>
+                                Não informado
+                            <% } %>
+                        </td>
+                        <td>
+                            <details>
+                                <summary>Visualizar descrição</summary>
+                                <p><%= chamado.descricao %></p>
+                            </details>
+                        </td>
                         <td><%= chamado.criadoEm.toLocaleString('pt-BR') %></td>
                         <td>
                             <%= chamado.liberado ? 'Disponível' : 'Reservado ao Gestor' %>
@@ -52,6 +68,8 @@
         </table>
     <% } %>
 
+    <p><a href="/tecnico/chamados">Atualizar lista</a></p>
+    <p><a href="/tecnico/atendimentos">Meus atendimentos</a></p>
     <p><a href="/">Voltar ao início</a></p>
 </body>
 </html>

@@ -20,60 +20,73 @@
 
     <h2>Equipamento</h2>
 
-    <% if (chamado.equipamentoId) { %>
+    <% const equipamentoAtual = equipamentos.find(
+        item => item.id === chamado.equipamentoId
+    ); %>
 
-        <% const equipamento = equipamentos.find(
-            item => item.id === chamado.equipamentoId
-        ); %>
+    <% if (equipamentoAtual) { %>
 
-        <% if (equipamento) { %>
+        <p><strong>Patrimônio:</strong> <%= equipamentoAtual.patrimonio %></p>
+        <p><strong>Descrição:</strong> <%= equipamentoAtual.descricao %></p>
+        <p><strong>Localização:</strong> <%= equipamentoAtual.localizacao %></p>
 
-            <p><strong>Patrimônio:</strong> <%= equipamento.patrimonio %></p>
-            <p><strong>Descrição:</strong> <%= equipamento.descricao %></p>
-            <p><strong>Localização:</strong> <%= equipamento.localizacao %></p>
-
-            <a href="/equipamentos/<%= equipamento.id %>/historico">
+        <p>
+            <a href="/equipamentos/<%= equipamentoAtual.id %>/historico">
                 Consultar histórico do equipamento
             </a>
-
-        <% } %>
+        </p>
 
     <% } else { %>
 
-        <% if (equipamentos.length === 0) { %>
-
-            <p>Nenhum equipamento cadastrado.</p>
-
-        <% } else { %>
-
-            <form action="/chamados/<%= chamado.id %>/equipamento" method="POST">
-
-                <label for="equipamentoId">Equipamento:</label>
-
-                <select id="equipamentoId" name="equipamentoId" required>
-
-                    <option value="">Selecione</option>
-
-                    <% equipamentos.forEach(equipamento => { %>
-
-                        <option value="<%= equipamento.id %>">
-                            <%= equipamento.patrimonio %> -
-                            <%= equipamento.descricao %>
-                        </option>
-
-                    <% }) %>
-
-                </select>
-
-                <button type="submit">Vincular equipamento</button>
-
-            </form>
-
-        <% } %>
-
-        <p><a href="/equipamentos">Gerenciar equipamentos</a></p>
+        <p>Nenhum equipamento vinculado.</p>
 
     <% } %>
+
+    <% const equipamentosDisponiveis = equipamentos.filter(
+        item => item.id !== chamado.equipamentoId
+    ); %>
+
+    <% if (!podeAlterarEquipamento) { %>
+
+        <p>O equipamento não pode ser alterado enquanto houver vínculo de recorrência.</p>
+
+    <% } else if (equipamentosDisponiveis.length > 0) { %>
+
+        <form action="/chamados/<%= chamado.id %>/equipamento" method="POST">
+
+            <label for="equipamentoId">
+                <%= equipamentoAtual ? 'Novo equipamento:' : 'Equipamento:' %>
+            </label>
+
+            <select id="equipamentoId" name="equipamentoId" required>
+
+                <option value="">Selecione</option>
+
+                <% equipamentosDisponiveis.forEach(equipamento => { %>
+
+                    <option value="<%= equipamento.id %>">
+                        <%= equipamento.patrimonio %> -
+                        <%= equipamento.descricao %> -
+                        <%= equipamento.localizacao %>
+                    </option>
+
+                <% }) %>
+
+            </select>
+
+            <button type="submit">
+                <%= equipamentoAtual ? 'Corrigir equipamento' : 'Vincular equipamento' %>
+            </button>
+
+        </form>
+
+    <% } else { %>
+
+        <p>Nenhum outro equipamento disponível para vinculação.</p>
+
+    <% } %>
+
+    <p><a href="/equipamentos">Gerenciar equipamentos</a></p>
 
     <hr>
 

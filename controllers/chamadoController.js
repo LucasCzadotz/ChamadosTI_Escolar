@@ -1,10 +1,21 @@
 const chamadoService = require('../services/chamadoService');
+const equipamentoService = require('../services/equipamentoService');
 
-function exibirFormulario(req, res) {
-    res.render('abrirChamado', { erro: null });
+async function exibirFormulario(req, res, next) {
+    try {
+        const equipamentos = await equipamentoService.listarEquipamentos();
+
+        res.render('abrirChamado', {
+            erro: null,
+            equipamentos,
+            dados: {}
+        });
+    } catch (erro) {
+        next(erro);
+    }
 }
 
-async function abrirChamado(req, res) {
+async function abrirChamado(req, res, next) {
     try {
         await chamadoService.abrirChamado(
             req.body,
@@ -14,9 +25,17 @@ async function abrirChamado(req, res) {
         res.redirect('/');
 
     } catch (erro) {
-        res.status(400).render('abrirChamado', {
-            erro: erro.message
-        });
+        try {
+            const equipamentos = await equipamentoService.listarEquipamentos();
+
+            res.status(400).render('abrirChamado', {
+                erro: erro.message,
+                equipamentos,
+                dados: req.body
+            });
+        } catch (falha) {
+            next(falha);
+        }
     }
 }
 

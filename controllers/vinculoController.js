@@ -4,9 +4,13 @@ const equipamentoService = require('../services/equipamentoService');
 
 async function exibirFormulario(req, res, next) {
     try {
-        const chamado = await chamadoRepository.buscarPorId(
-            Number(req.params.id)
-        );
+        const chamadoId = Number(req.params.id);
+
+        if (!Number.isInteger(chamadoId) || chamadoId <= 0) {
+            return res.status(400).send('Chamado inválido.');
+        }
+
+        const chamado = await chamadoRepository.buscarPorId(chamadoId);
 
         if (!chamado) {
             return res.status(404).send('Chamado não encontrado.');
@@ -14,7 +18,8 @@ async function exibirFormulario(req, res, next) {
 
         if (
             req.usuario.role !== 'GESTOR' &&
-            chamado.tecnicoId !== req.usuario.id
+            !(req.usuario.role === 'TECNICO' &&
+                chamado.tecnicoId === req.usuario.id)
         ) {
             return res.status(403).send('Acesso negado.');
         }
@@ -22,21 +27,32 @@ async function exibirFormulario(req, res, next) {
         const equipamentos = await equipamentoService.listarEquipamentos();
 
         let chamadosAnteriores = [];
+        let possuiRecorrencias = false;
 
         if (chamado.equipamentoId) {
             const equipamento = await equipamentoService.consultarHistorico(
                 chamado.equipamentoId
             );
 
-            chamadosAnteriores = equipamento.chamados.filter(
-                anterior => anterior.criadoEm < chamado.criadoEm
-            );
+            if (equipamento) {
+                chamadosAnteriores = equipamento.chamados.filter(
+                    anterior => anterior.criadoEm < chamado.criadoEm
+                );
+
+                possuiRecorrencias = equipamento.chamados.some(
+                    item => item.chamadoAnteriorId === chamado.id
+                );
+            }
         }
+
+        const podeAlterarEquipamento =
+            !chamado.chamadoAnteriorId && !possuiRecorrencias;
 
         res.render('vincularChamado', {
             chamado,
             equipamentos,
             chamadosAnteriores,
+            podeAlterarEquipamento,
             usuario: req.usuario,
             erro: req.query.erro || null
         });

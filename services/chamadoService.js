@@ -2,13 +2,10 @@ const chamadoRepository = require('../repositories/chamadoRepository');
 const usuarioRepository = require('../repositories/usuarioRepository');
 const ausenciaRepository = require('../repositories/ausenciaRepository');
 const intervencaoRepository = require('../repositories/intervencaoRepository');
+const equipamentoRepository = require('../repositories/equipamentoRepository');
 
 async function abrirChamado(dados, solicitanteId) {
-    const { tipo, localizacao, descricao } = dados;
-
-    if (!tipo || !localizacao || !descricao) {
-        throw new Error('Todos os campos são obrigatórios.');
-    }
+    const { tipo, localizacao, descricao, equipamentoId } = dados;
 
     const tiposPermitidos = [
         'PROBLEMA_TECNICO',
@@ -21,19 +18,43 @@ async function abrirChamado(dados, solicitanteId) {
         throw new Error('Tipo de chamado inválido.');
     }
 
-    if (!localizacao.trim() || !descricao.trim()) {
-        throw new Error('Localização e descrição não podem estar vazias.');
+    if (typeof localizacao !== 'string' || !localizacao.trim() ||
+        typeof descricao !== 'string' || !descricao.trim()) {
+        throw new Error('Localização e descrição são obrigatórias.');
     }
 
     if (!Number.isInteger(solicitanteId) || solicitanteId <= 0) {
         throw new Error('Solicitante inválido.');
     }
 
+    let equipamentoSelecionado = null;
+
+    if (equipamentoId !== undefined && equipamentoId !== null && equipamentoId !== '') {
+        if (typeof equipamentoId !== 'string' || !/^\d+$/.test(equipamentoId)) {
+            throw new Error('Equipamento inválido.');
+        }
+
+        equipamentoSelecionado = Number(equipamentoId);
+
+        if (!Number.isSafeInteger(equipamentoSelecionado) || equipamentoSelecionado <= 0) {
+            throw new Error('Equipamento inválido.');
+        }
+
+        const equipamento = await equipamentoRepository.buscarPorId(
+            equipamentoSelecionado
+        );
+
+        if (!equipamento) {
+            throw new Error('Equipamento não encontrado.');
+        }
+    }
+
     const chamado = await chamadoRepository.cadastrar({
         tipo,
         localizacao: localizacao.trim(),
         descricao: descricao.trim(),
-        solicitanteId
+        solicitanteId,
+        equipamentoId: equipamentoSelecionado
     });
 
     return chamado;
