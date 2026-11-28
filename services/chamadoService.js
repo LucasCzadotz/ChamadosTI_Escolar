@@ -310,6 +310,33 @@ async function encerrarChamado(chamadoId, tecnicoId, observacaoFinal, defeitoNao
         defeitoNaoReproduzido === true
     );
 }
+async function vincularEquipamento(chamadoId, equipamentoId, autorId) {
+    if ([chamadoId, equipamentoId, autorId].some(
+        id => !Number.isInteger(id) || id <= 0
+    )) {
+        throw new Error('Identificador inválido.');
+    }
+
+    return await chamadoRepository.vincularEquipamento(
+        chamadoId,
+        equipamentoId,
+        autorId
+    );
+}
+
+async function vincularRecorrencia(chamadoId, chamadoAnteriorId, autorId) {
+    if ([chamadoId, chamadoAnteriorId, autorId].some(
+        id => !Number.isInteger(id) || id <= 0
+    )) {
+        throw new Error('Identificador inválido.');
+    }
+
+    return await chamadoRepository.vincularRecorrencia(
+        chamadoId,
+        chamadoAnteriorId,
+        autorId
+    );
+}
 
 module.exports = {
     abrirChamado,
@@ -327,5 +354,7 @@ module.exports = {
     aguardarRecurso,
     retomarAtendimento,
     registrarIntervencao,
-    encerrarChamado
+    encerrarChamado,
+    vincularEquipamento,
+    vincularRecorrencia
 };

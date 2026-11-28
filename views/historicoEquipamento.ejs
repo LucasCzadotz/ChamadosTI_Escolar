@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Histórico do Equipamento</title>
+</head>
+<body>
+    <h1>Histórico do equipamento</h1>
+
+    <p><strong>Patrimônio:</strong> <%= equipamento.patrimonio %></p>
+    <p><strong>Descrição:</strong> <%= equipamento.descricao %></p>
+    <p><strong>Localização:</strong> <%= equipamento.localizacao %></p>
+
+    <h2>Chamados relacionados</h2>
+
+    <% if (equipamento.chamados.length === 0) { %>
+        <p>Nenhum chamado vinculado a este equipamento.</p>
+    <% } else { %>
+        <table border="1">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Tipo</th>
+                    <th>Descrição</th>
+                    <th>Status</th>
+                    <th>Data de abertura</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% equipamento.chamados.forEach(chamado => { %>
+                    <tr>
+                        <td><%= chamado.id %></td>
+                        <td><%= chamado.tipo %></td>
+                        <td><%= chamado.descricao %></td>
+                        <td><%= chamado.status %></td>
+                        <td><%= chamado.criadoEm.toLocaleString('pt-BR') %></td>
+                    </tr>
+                <% }) %>
+            </tbody>
+        </table>
+    <% } %>
+
+    <p><a href="/equipamentos">Voltar aos equipamentos</a></p>
+</body>
+</html>

@@ -25,6 +25,7 @@
         <p>Aqui você poderá visualizar e atender chamados.</p>
         <a href="/tecnico/chamados">Painel de chamados</a>
         <p><a href="/tecnico/atendimentos">Meus atendimentos</a></p>
+        <p><a href="/equipamentos">Gerenciar equipamentos</a></p>
     <% } %>
 
     <% if (usuario.role === 'GESTOR') { %>
@@ -32,6 +33,7 @@
         <p>Aqui você poderá gerenciar chamados e técnicos.</p>
         <a href="/gestor/chamados">Gerenciar chamados</a>
         <a href="/gestor/ausencias/nova">Cadastrar ausência programada</a>
+        <p><a href="/equipamentos">Gerenciar equipamentos</a></p>
     <% } %>
 
     <form action="/logout" method="POST">

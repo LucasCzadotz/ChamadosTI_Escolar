@@ -34,11 +34,18 @@ model Chamado {
   encerradoEm           DateTime?
   intervencoes          Intervencao[]
 
+  equipamentoId Int?
+  equipamento   Equipamento? @relation(fields: [equipamentoId], references: [id])
+
   solicitanteId Int
   solicitante   Usuario @relation("Solicitante", fields: [solicitanteId], references: [id])
 
   tecnicoId Int?
   tecnico   Usuario? @relation("TecnicoResponsavel", fields: [tecnicoId], references: [id])
+
+  chamadoAnteriorId Int?
+  chamadoAnterior   Chamado?  @relation("Recorrencia", fields: [chamadoAnteriorId], references: [id])
+  recorrencias      Chamado[] @relation("Recorrencia")
 }
 
 model Ausencia {
@@ -77,4 +84,12 @@ model Intervencao {
 
   tecnicoId Int
   tecnico   Usuario @relation(fields: [tecnicoId], references: [id])
+}
+
+model Equipamento {
+  id          Int       @id @default(autoincrement())
+  patrimonio  String    @unique
+  descricao   String
+  localizacao String
+  chamados    Chamado[]
 }

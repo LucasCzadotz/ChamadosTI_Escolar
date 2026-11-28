@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Equipamentos</title>
+</head>
+<body>
+    <h1>Equipamentos</h1>
+
+    <% if (erro) { %>
+        <p style="color: red;"><%= erro %></p>
+    <% } %>
+
+    <h2>Cadastrar equipamento</h2>
+
+    <form action="/equipamentos" method="POST">
+        <label for="patrimonio">Patrimônio:</label>
+        <input type="text" id="patrimonio" name="patrimonio" required>
+
+        <br><br>
+
+        <label for="descricao">Descrição:</label>
+        <input type="text" id="descricao" name="descricao" required>
+
+        <br><br>
+
+        <label for="localizacao">Localização:</label>
+        <input type="text" id="localizacao" name="localizacao" required>
+
+        <br><br>
+
+        <button type="submit">Cadastrar</button>
+    </form>
+
+    <h2>Equipamentos cadastrados</h2>
+
+    <% if (equipamentos.length === 0) { %>
+        <p>Nenhum equipamento cadastrado.</p>
+    <% } else { %>
+        <table border="1">
+            <thead>
+                <tr>
+                    <th>Patrimônio</th>
+                    <th>Descrição</th>
+                    <th>Localização</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% equipamentos.forEach(equipamento => { %>
+                    <tr>
+                        <td><%= equipamento.patrimonio %></td>
+                        <td><%= equipamento.descricao %></td>
+                        <td><%= equipamento.localizacao %></td>
+                        <td>
+                            <a href="/equipamentos/<%= equipamento.id %>/historico">
+                                Consultar histórico
+                            </a>
+                        </td>
+                    </tr>
+                <% }) %>
+            </tbody>
+        </table>
+    <% } %>
+
+    <p><a href="/">Voltar ao início</a></p>
+</body>
+</html>

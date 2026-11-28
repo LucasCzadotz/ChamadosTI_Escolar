@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Vínculos do chamado</title>
+</head>
+<body>
+    <h1>Vínculos do chamado #<%= chamado.id %></h1>
+
+    <% if (erro) { %>
+        <p style="color: red;"><%= erro %></p>
+    <% } %>
+
+    <p><strong>Tipo:</strong> <%= chamado.tipo %></p>
+    <p><strong>Localização:</strong> <%= chamado.localizacao %></p>
+    <p><strong>Descrição:</strong> <%= chamado.descricao %></p>
+    <p><strong>Status:</strong> <%= chamado.status %></p>
+
+    <hr>
+
+    <h2>Equipamento</h2>
+
+    <% if (chamado.equipamentoId) { %>
+
+        <% const equipamento = equipamentos.find(
+            item => item.id === chamado.equipamentoId
+        ); %>
+
+        <% if (equipamento) { %>
+
+            <p><strong>Patrimônio:</strong> <%= equipamento.patrimonio %></p>
+            <p><strong>Descrição:</strong> <%= equipamento.descricao %></p>
+            <p><strong>Localização:</strong> <%= equipamento.localizacao %></p>
+
+            <a href="/equipamentos/<%= equipamento.id %>/historico">
+                Consultar histórico do equipamento
+            </a>
+
+        <% } %>
+
+    <% } else { %>
+
+        <% if (equipamentos.length === 0) { %>
+
+            <p>Nenhum equipamento cadastrado.</p>
+
+        <% } else { %>
+
+            <form action="/chamados/<%= chamado.id %>/equipamento" method="POST">
+
+                <label for="equipamentoId">Equipamento:</label>
+
+                <select id="equipamentoId" name="equipamentoId" required>
+
+                    <option value="">Selecione</option>
+
+                    <% equipamentos.forEach(equipamento => { %>
+
+                        <option value="<%= equipamento.id %>">
+                            <%= equipamento.patrimonio %> -
+                            <%= equipamento.descricao %>
+                        </option>
+
+                    <% }) %>
+
+                </select>
+
+                <button type="submit">Vincular equipamento</button>
+
+            </form>
+
+        <% } %>
+
+        <p><a href="/equipamentos">Gerenciar equipamentos</a></p>
+
+    <% } %>
+
+    <hr>
+
+    <h2>Recorrência</h2>
+
+    <% if (chamado.chamadoAnteriorId) { %>
+
+        <p>
+            Recorrência do chamado
+            #<%= chamado.chamadoAnteriorId %>.
+        </p>
+
+    <% } else if (!chamado.equipamentoId) { %>
+
+        <p>Vincule um equipamento primeiro.</p>
+
+    <% } else if (chamadosAnteriores.length === 0) { %>
+
+        <p>Nenhum chamado anterior encontrado para este equipamento.</p>
+
+    <% } else { %>
+
+        <form action="/chamados/<%= chamado.id %>/recorrencia" method="POST">
+
+            <label for="chamadoAnteriorId">Chamado anterior:</label>
+
+            <select id="chamadoAnteriorId" name="chamadoAnteriorId" required>
+
+                <option value="">Selecione</option>
+
+                <% chamadosAnteriores.forEach(anterior => { %>
+
+                    <option value="<%= anterior.id %>">
+                        #<%= anterior.id %> -
+                        <%= anterior.descricao %> -
+                        <%= anterior.criadoEm.toLocaleDateString('pt-BR') %>
+                    </option>
+
+                <% }) %>
+
+            </select>
+
+            <button type="submit">Vincular recorrência</button>
+
+        </form>
+
+    <% } %>
+
+    <hr>
+
+    <% if (usuario.role === 'GESTOR') { %>
+
+        <a href="/gestor/chamados">Voltar aos chamados</a>
+
+    <% } else { %>
+
+        <a href="/tecnico/atendimentos">Voltar aos atendimentos</a>
+
+    <% } %>
+</body>
+</html>

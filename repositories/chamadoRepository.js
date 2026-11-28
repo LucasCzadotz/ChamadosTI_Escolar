@@ -333,6 +333,120 @@ async function encerrarChamado(chamadoId, tecnicoId, observacaoFinal, defeitoNao
         });
     });
 }
+async function vincularEquipamento(chamadoId, equipamentoId, autorId) {
+    return await prisma.$transaction(async tx => {
+        const chamado = await tx.chamado.findUnique({
+            where: { id: chamadoId }
+        });
+
+        const autor = await tx.usuario.findUnique({
+            where: { id: autorId }
+        });
+
+        if (!chamado) {
+            throw new Error('Chamado não encontrado.');
+        }
+
+        if (!autor || (
+            autor.role !== 'GESTOR' &&
+            !(autor.role === 'TECNICO' && chamado.tecnicoId === autorId)
+        )) {
+            throw new Error('Você não possui permissão para esta operação.');
+        }
+
+        if (chamado.equipamentoId === equipamentoId) {
+            return chamado;
+        }
+
+        if (chamado.equipamentoId !== null) {
+            throw new Error('O chamado já possui um equipamento vinculado.');
+        }
+
+        const equipamento = await tx.equipamento.findUnique({
+            where: { id: equipamentoId }
+        });
+
+        if (!equipamento) {
+            throw new Error('Equipamento não encontrado.');
+        }
+
+        const resultado = await tx.chamado.update({
+            where: { id: chamadoId },
+            data: { equipamentoId }
+        });
+
+        await tx.alteracaoChamado.create({
+            data: {
+                tipo: 'VINCULO_EQUIPAMENTO',
+                chamadoId,
+                autorId,
+                observacao: `Equipamento vinculado: ${equipamento.patrimonio}`
+            }
+        });
+
+        return resultado;
+    });
+}
+
+async function vincularRecorrencia(chamadoId, chamadoAnteriorId, autorId) {
+    return await prisma.$transaction(async tx => {
+        const chamado = await tx.chamado.findUnique({
+            where: { id: chamadoId }
+        });
+
+        const anterior = await tx.chamado.findUnique({
+            where: { id: chamadoAnteriorId }
+        });
+
+        const autor = await tx.usuario.findUnique({
+            where: { id: autorId }
+        });
+
+        if (!chamado || !anterior) {
+            throw new Error('Chamado não encontrado.');
+        }
+
+        if (!autor || (
+            autor.role !== 'GESTOR' &&
+            !(autor.role === 'TECNICO' && chamado.tecnicoId === autorId)
+        )) {
+            throw new Error('Você não possui permissão para esta operação.');
+        }
+
+        if (chamadoId === chamadoAnteriorId) {
+            throw new Error('Um chamado não pode ser recorrência de si mesmo.');
+        }
+
+        if (!chamado.equipamentoId ||
+            chamado.equipamentoId !== anterior.equipamentoId) {
+            throw new Error('Os chamados devem pertencer ao mesmo equipamento.');
+        }
+
+        if (anterior.criadoEm >= chamado.criadoEm) {
+            throw new Error('Selecione um chamado anterior ao atual.');
+        }
+
+        if (chamado.chamadoAnteriorId !== null) {
+            throw new Error('O chamado já possui uma recorrência vinculada.');
+        }
+
+        const resultado = await tx.chamado.update({
+            where: { id: chamadoId },
+            data: { chamadoAnteriorId }
+        });
+
+        await tx.alteracaoChamado.create({
+            data: {
+                tipo: 'VINCULO_RECORRENCIA',
+                chamadoId,
+                autorId,
+                observacao: `Recorrência do chamado #${chamadoAnteriorId}`
+            }
+        });
+
+        return resultado;
+    });
+}
 
 module.exports = {
     cadastrar,
@@ -346,5 +460,7 @@ module.exports = {
     devolverChamado,
     listarPorTecnico,
     alterarEstado,
-    encerrarChamado
+    encerrarChamado,
+    vincularEquipamento,
+    vincularRecorrencia
 };
