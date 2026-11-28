@@ -19,7 +19,27 @@ async function listarPorSolicitante(solicitanteId) {
 
 async function buscarPorId(id) {
     return await prisma.chamado.findUnique({
-        where: { id }
+        where: { id },
+        include: {
+            tecnico: {
+                select: {
+                    id: true,
+                    nomeCompleto: true
+                }
+            },
+            intervencoes: {
+                include: {
+                    tecnico: {
+                        select: {
+                            nomeCompleto: true
+                        }
+                    }
+                },
+                orderBy: {
+                    criadoEm: 'asc'
+                }
+            }
+        }
     });
 }
 
@@ -194,6 +214,18 @@ async function listarPorTecnico(tecnicoId) {
                 select: {
                     nomeCompleto: true
                 }
+            },
+            intervencoes: {
+                include: {
+                    tecnico: {
+                        select: {
+                            nomeCompleto: true
+                        }
+                    }
+                },
+                orderBy: {
+                    criadoEm: 'asc'
+                }
             }
         },
         orderBy: {
@@ -251,6 +283,57 @@ async function alterarEstado(chamadoId, tecnicoId, estadosPermitidos, novoEstado
     });
 }
 
+async function encerrarChamado(chamadoId, tecnicoId, observacaoFinal, defeitoNaoReproduzido) {
+    return await prisma.$transaction(async tx => {
+        const chamado = await tx.chamado.findUnique({
+            where: { id: chamadoId }
+        });
+
+        if (!chamado || chamado.tecnicoId !== tecnicoId) {
+            throw new Error('Chamado não encontrado ou sem permissão.');
+        }
+
+        if (!['EM_ANDAMENTO', 'RETOMADO'].includes(chamado.status)) {
+            throw new Error('Estado incompatível com o encerramento.');
+        }
+
+        const resultado = await tx.chamado.updateMany({
+            where: {
+                id: chamadoId,
+                tecnicoId,
+                status: chamado.status
+            },
+            data: {
+                status: 'ENCERRADO',
+                observacaoFinal,
+                defeitoNaoReproduzido,
+                encerradoEm: new Date(),
+                motivoEspera: null
+            }
+        });
+
+        if (resultado.count === 0) {
+            throw new Error('O chamado foi alterado por outro usuário.');
+        }
+
+        await tx.alteracaoChamado.create({
+            data: {
+                tipo: 'ENCERRAMENTO',
+                estadoAnterior: chamado.status,
+                estadoNovo: 'ENCERRADO',
+                responsavelAnteriorId: tecnicoId,
+                responsavelNovoId: tecnicoId,
+                chamadoId,
+                autorId: tecnicoId
+            }
+        });
+
+        return await tx.chamado.findUnique({
+            where: { id: chamadoId }
+        });
+    });
+}
+
 module.exports = {
     cadastrar,
     listarPorSolicitante,
@@ -262,5 +345,6 @@ module.exports = {
     transferirChamado,
     devolverChamado,
     listarPorTecnico,
-    alterarEstado
+    alterarEstado,
+    encerrarChamado
 };

@@ -13,61 +13,109 @@
 
     <% if (chamados.length === 0) { %>
         <p>Nenhum chamado sob sua responsabilidade.</p>
-    <% } else { %>
-        <table border="1">
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Solicitante</th>
-                    <th>Tipo</th>
-                    <th>Localização</th>
-                    <th>Descrição</th>
-                    <th>Status</th>
-                    <th>Motivo da espera</th>
-                    <th>Ações</th>
-                </tr>
-            </thead>
-            <tbody>
-                <% chamados.forEach(chamado => { %>
-                    <tr>
-                        <td><%= chamado.id %></td>
-                        <td><%= chamado.solicitante.nomeCompleto %></td>
-                        <td><%= chamado.tipo %></td>
-                        <td><%= chamado.localizacao %></td>
-                        <td><%= chamado.descricao %></td>
-                        <td><%= chamado.status %></td>
-                        <td><%= chamado.motivoEspera || '-' %></td>
-                        <td>
-                            <% if (chamado.status === 'ATRIBUIDO') { %>
-
-                                <form action="/tecnico/chamados/<%= chamado.id %>/iniciar" method="POST">
-                                    <button type="submit">Iniciar atendimento</button>
-                                </form>
-
-                            <% } else if (['EM_ANDAMENTO', 'RETOMADO'].includes(chamado.status)) { %>
-
-                                <form action="/tecnico/chamados/<%= chamado.id %>/aguardar" method="POST">
-                                    <textarea name="motivo" placeholder="Motivo da espera" required></textarea>
-                                    <button type="submit">Aguardar recurso</button>
-                                </form>
-
-                            <% } else if (chamado.status === 'AGUARDANDO_RECURSO') { %>
-
-                                <form action="/tecnico/chamados/<%= chamado.id %>/retomar" method="POST">
-                                    <button type="submit">Retomar atendimento</button>
-                                </form>
-
-                            <% } else { %>
-
-                                Sem ações disponíveis
-
-                            <% } %>
-                        </td>
-                    </tr>
-                <% }) %>
-            </tbody>
-        </table>
     <% } %>
+
+    <% chamados.forEach(chamado => { %>
+
+        <section>
+            <h2>Chamado #<%= chamado.id %></h2>
+
+            <p><strong>Solicitante:</strong> <%= chamado.solicitante.nomeCompleto %></p>
+            <p><strong>Tipo:</strong> <%= chamado.tipo %></p>
+            <p><strong>Localização:</strong> <%= chamado.localizacao %></p>
+            <p><strong>Descrição:</strong> <%= chamado.descricao %></p>
+            <p><strong>Status:</strong> <%= chamado.status %></p>
+
+            <% if (chamado.motivoEspera) { %>
+                <p><strong>Motivo da espera:</strong> <%= chamado.motivoEspera %></p>
+            <% } %>
+
+            <h3>Intervenções realizadas</h3>
+
+            <% if (chamado.intervencoes.length === 0) { %>
+                <p>Nenhuma intervenção registrada.</p>
+            <% } else { %>
+                <ul>
+                    <% chamado.intervencoes.forEach(intervencao => { %>
+                        <li>
+                            <strong><%= intervencao.tecnico.nomeCompleto %></strong>
+                            - <%= intervencao.criadoEm.toLocaleString('pt-BR') %>
+                            <p><%= intervencao.descricao %></p>
+                        </li>
+                    <% }) %>
+                </ul>
+            <% } %>
+
+            <% if (chamado.status === 'ATRIBUIDO') { %>
+
+                <form action="/tecnico/chamados/<%= chamado.id %>/iniciar" method="POST">
+                    <button type="submit">Iniciar atendimento</button>
+                </form>
+
+            <% } else if (['EM_ANDAMENTO', 'RETOMADO'].includes(chamado.status)) { %>
+
+                <h3>Registrar intervenção</h3>
+
+                <form action="/tecnico/chamados/<%= chamado.id %>/intervencoes" method="POST">
+                    <textarea name="descricao" placeholder="Descreva o procedimento realizado" required></textarea>
+                    <button type="submit">Registrar intervenção</button>
+                </form>
+
+                <h3>Aguardar recurso</h3>
+
+                <form action="/tecnico/chamados/<%= chamado.id %>/aguardar" method="POST">
+                    <textarea name="motivo" placeholder="Motivo da espera" required></textarea>
+                    <button type="submit">Aguardar recurso</button>
+                </form>
+
+                <h3>Encerrar chamado</h3>
+
+                <form action="/tecnico/chamados/<%= chamado.id %>/encerrar" method="POST">
+
+                    <textarea name="observacaoFinal" placeholder="Descreva a conclusão do atendimento" minlength="100" required></textarea>
+
+                    <p>Mínimo de 100 caracteres.</p>
+
+                    <label>
+                        <input type="checkbox" name="defeitoNaoReproduzido">
+                        Defeito não reproduzido
+                    </label>
+
+                    <br><br>
+
+                    <button type="submit">Encerrar chamado</button>
+                </form>
+
+            <% } else if (chamado.status === 'AGUARDANDO_RECURSO') { %>
+
+                <form action="/tecnico/chamados/<%= chamado.id %>/retomar" method="POST">
+                    <button type="submit">Retomar atendimento</button>
+                </form>
+
+            <% } else if (chamado.status === 'ENCERRADO') { %>
+
+                <h3>Conclusão do atendimento</h3>
+
+                <p><%= chamado.observacaoFinal %></p>
+
+                <p>
+                    <strong>Defeito não reproduzido:</strong>
+                    <%= chamado.defeitoNaoReproduzido ? 'Sim' : 'Não' %>
+                </p>
+
+                <% if (chamado.encerradoEm) { %>
+                    <p>
+                        <strong>Encerrado em:</strong>
+                        <%= chamado.encerradoEm.toLocaleString('pt-BR') %>
+                    </p>
+                <% } %>
+
+            <% } %>
+        </section>
+
+        <hr>
+
+    <% }) %>
 
     <p><a href="/tecnico/chamados">Chamados disponíveis</a></p>
     <p><a href="/">Voltar ao início</a></p>

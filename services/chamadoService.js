@@ -1,6 +1,7 @@
 const chamadoRepository = require('../repositories/chamadoRepository');
 const usuarioRepository = require('../repositories/usuarioRepository');
 const ausenciaRepository = require('../repositories/ausenciaRepository');
+const intervencaoRepository = require('../repositories/intervencaoRepository');
 
 async function abrirChamado(dados, solicitanteId) {
     const { tipo, localizacao, descricao } = dados;
@@ -37,7 +38,6 @@ async function abrirChamado(dados, solicitanteId) {
 
     return chamado;
 }
-
 
 async function listarMeusChamados(solicitanteId) {
     if (!Number.isInteger(solicitanteId) || solicitanteId <= 0) {
@@ -274,6 +274,43 @@ async function retomarAtendimento(chamadoId, tecnicoId) {
     );
 }
 
+async function registrarIntervencao(chamadoId, tecnicoId, descricao) {
+    await validarTecnico(tecnicoId);
+
+    if (!Number.isInteger(chamadoId) || chamadoId <= 0) {
+        throw new Error('Chamado inválido.');
+    }
+
+    if (typeof descricao !== 'string' || !descricao.trim()) {
+        throw new Error('Informe a descrição da intervenção.');
+    }
+
+    return await intervencaoRepository.cadastrar(
+        chamadoId,
+        tecnicoId,
+        descricao.trim()
+    );
+}
+
+async function encerrarChamado(chamadoId, tecnicoId, observacaoFinal, defeitoNaoReproduzido) {
+    await validarTecnico(tecnicoId);
+
+    if (!Number.isInteger(chamadoId) || chamadoId <= 0) {
+        throw new Error('Chamado inválido.');
+    }
+
+    if (typeof observacaoFinal !== 'string' || observacaoFinal.trim().length < 100) {
+        throw new Error('A observação final deve possuir pelo menos 100 caracteres.');
+    }
+
+    return await chamadoRepository.encerrarChamado(
+        chamadoId,
+        tecnicoId,
+        observacaoFinal.trim(),
+        defeitoNaoReproduzido === true
+    );
+}
+
 module.exports = {
     abrirChamado,
     listarMeusChamados,
@@ -288,5 +325,7 @@ module.exports = {
     listarChamadosDoTecnico,
     iniciarAtendimento,
     aguardarRecurso,
-    retomarAtendimento
+    retomarAtendimento,
+    registrarIntervencao,
+    encerrarChamado
 };

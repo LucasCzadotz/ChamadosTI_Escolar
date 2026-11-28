@@ -2,23 +2,63 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Detalhes do Chamado</title>
 </head>
 <body>
-
     <h1>Chamado #<%= chamado.id %></h1>
 
     <p><strong>Tipo:</strong> <%= chamado.tipo %></p>
     <p><strong>Localização:</strong> <%= chamado.localizacao %></p>
     <p><strong>Descrição:</strong> <%= chamado.descricao %></p>
     <p><strong>Status:</strong> <%= chamado.status %></p>
+
     <p>
         <strong>Aberto em:</strong>
         <%= chamado.criadoEm.toLocaleString('pt-BR') %>
     </p>
 
-    <a href="/chamados/meus">Voltar aos meus chamados</a>
+    <p>
+        <strong>Técnico responsável:</strong>
+        <%= chamado.tecnico ? chamado.tecnico.nomeCompleto : 'Aguardando atribuição' %>
+    </p>
 
+    <h2>Histórico de atendimento</h2>
+
+    <% if (chamado.intervencoes.length === 0) { %>
+        <p>Nenhuma intervenção registrada.</p>
+    <% } else { %>
+        <% chamado.intervencoes.forEach(intervencao => { %>
+            <div>
+                <p>
+                    <strong><%= intervencao.tecnico.nomeCompleto %></strong>
+                    - <%= intervencao.criadoEm.toLocaleString('pt-BR') %>
+                </p>
+
+                <p><%= intervencao.descricao %></p>
+            </div>
+            <hr>
+        <% }) %>
+    <% } %>
+
+    <% if (chamado.status === 'ENCERRADO') { %>
+
+        <h2>Conclusão do atendimento</h2>
+
+        <p><%= chamado.observacaoFinal %></p>
+
+        <% if (chamado.defeitoNaoReproduzido) { %>
+            <p>O defeito informado não foi reproduzido durante os testes.</p>
+        <% } %>
+
+        <% if (chamado.encerradoEm) { %>
+            <p>
+                <strong>Encerrado em:</strong>
+                <%= chamado.encerradoEm.toLocaleString('pt-BR') %>
+            </p>
+        <% } %>
+
+    <% } %>
+
+    <p><a href="/chamados/meus">Voltar aos meus chamados</a></p>
 </body>
 </html>

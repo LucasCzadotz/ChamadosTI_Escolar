@@ -74,4 +74,18 @@ router.post(
     painelController.retomarAtendimento
 );
 
+router.post(
+    '/tecnico/chamados/:id/intervencoes',
+    autenticar,
+    autorizar('TECNICO'),
+    painelController.registrarIntervencao
+);
+
+router.post(
+    '/tecnico/chamados/:id/encerrar',
+    autenticar,
+    autorizar('TECNICO'),
+    painelController.encerrarChamado
+);
+
 module.exports = router;

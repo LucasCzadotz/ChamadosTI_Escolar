@@ -7,34 +7,38 @@ datasource db {
 }
 
 model Usuario {
-  id           Int    @id @default(autoincrement())
-  nomeCompleto String
-  email        String @unique
-  senha        String
-  role         String
-
-  chamadosAbertos      Chamado[]          @relation("Solicitante")
-  chamadosAtribuidos   Chamado[]          @relation("TecnicoResponsavel")
-  ausencias            Ausencia[]
+  id                   Int                @id @default(autoincrement())
+  nomeCompleto         String
+  email                String             @unique
+  senha                String
+  role                 String
   alteracoesRealizadas AlteracaoChamado[]
+  intervencoes         Intervencao[]
+
+  chamadosAbertos    Chamado[]  @relation("Solicitante")
+  chamadosAtribuidos Chamado[]  @relation("TecnicoResponsavel")
+  ausencias          Ausencia[]
 }
 
 model Chamado {
-  id           Int      @id @default(autoincrement())
-  tipo         String
-  localizacao  String
-  descricao    String
-  status       String   @default("DISPONIVEL")
-  criadoEm     DateTime @default(now())
-  motivoEspera String?
+  id                    Int                @id @default(autoincrement())
+  tipo                  String
+  localizacao           String
+  descricao             String
+  status                String             @default("DISPONIVEL")
+  criadoEm              DateTime           @default(now())
+  motivoEspera          String?
+  alteracoes            AlteracaoChamado[]
+  observacaoFinal       String?
+  defeitoNaoReproduzido Boolean            @default(false)
+  encerradoEm           DateTime?
+  intervencoes          Intervencao[]
 
   solicitanteId Int
   solicitante   Usuario @relation("Solicitante", fields: [solicitanteId], references: [id])
 
   tecnicoId Int?
   tecnico   Usuario? @relation("TecnicoResponsavel", fields: [tecnicoId], references: [id])
-
-  alteracoes AlteracaoChamado[]
 }
 
 model Ausencia {
@@ -61,4 +65,16 @@ model AlteracaoChamado {
 
   autorId Int
   autor   Usuario @relation(fields: [autorId], references: [id])
+}
+
+model Intervencao {
+  id        Int      @id @default(autoincrement())
+  descricao String
+  criadoEm  DateTime @default(now())
+
+  chamadoId Int
+  chamado   Chamado @relation(fields: [chamadoId], references: [id])
+
+  tecnicoId Int
+  tecnico   Usuario @relation(fields: [tecnicoId], references: [id])
 }

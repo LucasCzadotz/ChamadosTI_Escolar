@@ -157,6 +157,39 @@ async function retomarAtendimento(req, res) {
     }
 }
 
+async function registrarIntervencao(req, res) {
+    try {
+        await chamadoService.registrarIntervencao(
+            Number(req.params.id),
+            req.usuario.id,
+            req.body.descricao
+        );
+
+        res.redirect('/tecnico/atendimentos');
+    } catch (erro) {
+        res.redirect(
+            '/tecnico/atendimentos?erro=' + encodeURIComponent(erro.message)
+        );
+    }
+}
+
+async function encerrarChamado(req, res) {
+    try {
+        await chamadoService.encerrarChamado(
+            Number(req.params.id),
+            req.usuario.id,
+            req.body.observacaoFinal,
+            req.body.defeitoNaoReproduzido === 'on'
+        );
+
+        res.redirect('/tecnico/atendimentos');
+    } catch (erro) {
+        res.redirect(
+            '/tecnico/atendimentos?erro=' + encodeURIComponent(erro.message)
+        );
+    }
+}
+
 module.exports = {
     painelTecnico,
     painelGestor,
@@ -167,5 +200,7 @@ module.exports = {
     meusAtendimentos,
     iniciarAtendimento,
     aguardarRecurso,
-    retomarAtendimento
+    retomarAtendimento,
+    registrarIntervencao,
+    encerrarChamado
 };
