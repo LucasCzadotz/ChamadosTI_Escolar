@@ -55,7 +55,8 @@ async function exibirFormulario(req, res, next) {
             recorrencias,
             podeAlterarEquipamento,
             usuario: req.usuario,
-            erro: req.query.erro || null
+            erro: req.query.erro || null,
+            sucesso: req.query.sucesso === '1'
         });
     } catch (erro) {
         next(erro);

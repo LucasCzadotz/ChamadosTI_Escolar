@@ -4,13 +4,6 @@ const router = express.Router();
 const classificacaoController = require('../controllers/classificacaoController');
 const { autenticar, autorizar } = require('../middlewares/authMiddleware');
 
-router.get(
-    '/chamados/:id/classificacao',
-    autenticar,
-    autorizar('TECNICO', 'GESTOR'),
-    classificacaoController.exibirFormulario
-);
-
 router.post(
     '/chamados/:id/classificacao',
     autenticar,

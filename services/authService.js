@@ -3,11 +3,22 @@ const jwt = require('jsonwebtoken');
 const usuarioRepository = require('../repositories/usuarioRepository');
 
 async function login(email, senha) {
-    if (!email || !senha) {
+    if (
+        typeof email !== 'string' ||
+        !email.trim() ||
+        typeof senha !== 'string' ||
+        !senha
+    ) {
         throw new Error('E-mail e senha são obrigatórios.');
     }
 
-    const usuario = await usuarioRepository.buscarPorEmail(email);
+    if (Buffer.byteLength(senha, 'utf8') > 72) {
+        throw new Error('E-mail ou senha inválidos.');
+    }
+
+    const usuario = await usuarioRepository.buscarPorEmail(
+        email.trim().toLowerCase()
+    );
 
     if (!usuario) {
         throw new Error('E-mail ou senha inválidos.');

@@ -4,8 +4,26 @@ const usuarioRepository = require('../repositories/usuarioRepository');
 async function cadastrarUsuario(dados) {
     const { nomeCompleto, email, senha, role } = dados;
 
-    if (!nomeCompleto || !email || !senha || !role) {
-        throw new Error('Todos os campos são obrigatórios.');
+    if (typeof nomeCompleto !== 'string' || !nomeCompleto.trim()) {
+        throw new Error('Informe o nome completo.');
+    }
+
+    if (typeof email !== 'string' || !email.trim()) {
+        throw new Error('Informe o e-mail.');
+    }
+
+    const emailNormalizado = email.trim().toLowerCase();
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailNormalizado)) {
+        throw new Error('Informe um e-mail válido.');
+    }
+
+    if (typeof senha !== 'string' || senha.length < 8) {
+        throw new Error('A senha deve possuir pelo menos 8 caracteres.');
+    }
+
+    if (Buffer.byteLength(senha, 'utf8') > 72) {
+        throw new Error('A senha excede o tamanho permitido.');
     }
 
     const perfisPermitidos = ['SOLICITANTE', 'TECNICO', 'GESTOR'];
@@ -14,7 +32,7 @@ async function cadastrarUsuario(dados) {
         throw new Error('Perfil de usuário inválido.');
     }
 
-    const usuarioExistente = await usuarioRepository.buscarPorEmail(email);
+    const usuarioExistente = await usuarioRepository.buscarPorEmail(emailNormalizado);
 
     if (usuarioExistente) {
         throw new Error('Este e-mail já está cadastrado.');
@@ -23,8 +41,8 @@ async function cadastrarUsuario(dados) {
     const senhaHash = await bcrypt.hash(senha, 10);
 
     const usuario = await usuarioRepository.cadastrar({
-        nomeCompleto,
-        email,
+        nomeCompleto: nomeCompleto.trim(),
+        email: emailNormalizado,
         senha: senhaHash,
         role
     });
@@ -39,24 +57,8 @@ async function listarUsuarios() {
 }
 
 async function cadastrarTecnico(dados) {
-    const { nomeCompleto, email, senha } = dados;
-
-    if (typeof nomeCompleto !== 'string' || !nomeCompleto.trim()) {
-        throw new Error('Informe o nome completo.');
-    }
-
-    if (typeof email !== 'string' || !email.trim()) {
-        throw new Error('Informe o e-mail.');
-    }
-
-    if (typeof senha !== 'string' || senha.length < 8) {
-        throw new Error('A senha deve possuir pelo menos 8 caracteres.');
-    }
-
     return await cadastrarUsuario({
-        nomeCompleto: nomeCompleto.trim(),
-        email: email.trim(),
-        senha,
+        ...dados,
         role: 'TECNICO'
     });
 }

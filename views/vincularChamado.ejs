@@ -2,19 +2,76 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <title>Vínculos do chamado</title>
+    <title>Gerenciar chamado</title>
 </head>
 <body>
-    <h1>Vínculos do chamado #<%= chamado.id %></h1>
+
+    <h1>Gerenciar chamado #<%= chamado.id %></h1>
 
     <% if (erro) { %>
         <p style="color: red;"><%= erro %></p>
     <% } %>
 
-    <p><strong>Tipo:</strong> <%= chamado.tipo %></p>
+    <% if (sucesso) { %>
+        <p style="color: green;">Classificação corrigida com sucesso.</p>
+    <% } %>
+
     <p><strong>Localização:</strong> <%= chamado.localizacao %></p>
     <p><strong>Descrição:</strong> <%= chamado.descricao %></p>
     <p><strong>Status:</strong> <%= chamado.status %></p>
+
+    <p>
+        <strong>Técnico responsável:</strong>
+        <%= chamado.tecnico ? chamado.tecnico.nomeCompleto : 'Não atribuído' %>
+    </p>
+
+    <p>
+        <a href="/chamados/<%= chamado.id %>/consulta-tecnica">
+            Consultar detalhes técnicos
+        </a>
+    </p>
+
+    <hr>
+
+    <h2>Classificação</h2>
+
+    <% const tipos = {
+        PROBLEMA_TECNICO: 'Problema técnico',
+        PEDIDO_ORIENTACAO: 'Pedido de orientação',
+        PROBLEMA_COLETIVO: 'Problema coletivo',
+        NAO_SEI_AO_CERTO: 'Não sei ao certo'
+    }; %>
+
+    <p>
+        <strong>Classificação atual:</strong>
+        <%= tipos[chamado.tipo] || chamado.tipo %>
+    </p>
+
+    <form action="/chamados/<%= chamado.id %>/classificacao" method="POST">
+
+        <label for="tipo">Nova classificação:</label>
+
+        <select id="tipo" name="tipo" required>
+
+            <option value="">Selecione</option>
+
+            <% Object.entries(tipos).forEach(([valor, nome]) => { %>
+
+                <% if (valor !== chamado.tipo) { %>
+
+                    <option value="<%= valor %>">
+                        <%= nome %>
+                    </option>
+
+                <% } %>
+
+            <% }) %>
+
+        </select>
+
+        <button type="submit">Corrigir classificação</button>
+
+    </form>
 
     <hr>
 
@@ -117,13 +174,13 @@
 
     <% if (chamado.chamadoAnteriorId) { %>
 
-    <p>
-        Recorrência do chamado
+        <p>
+            Recorrência do chamado
 
-        <a href="/chamados/<%= chamado.chamadoAnteriorId %>/consulta-tecnica">
-            #<%= chamado.chamadoAnteriorId %>
-        </a>.
-    </p>
+            <a href="/chamados/<%= chamado.chamadoAnteriorId %>/consulta-tecnica">
+                #<%= chamado.chamadoAnteriorId %>
+            </a>.
+        </p>
 
         <form action="/chamados/<%= chamado.id %>/recorrencia" method="POST">
 
@@ -182,7 +239,11 @@
             <% recorrencias.forEach(recorrencia => { %>
 
                 <li>
-                    <a href="/chamados/<%= recorrencia.id %>/consulta-tecnica">#<%= recorrencia.id %></a> -
+
+                    <a href="/chamados/<%= recorrencia.id %>/consulta-tecnica">
+                        #<%= recorrencia.id %>
+                    </a> -
+
                     <%= recorrencia.descricao %> -
                     <%= recorrencia.status %>
 
@@ -190,10 +251,11 @@
                         recorrencia.tecnicoId === usuario.id) { %>
 
                         <a href="/chamados/<%= recorrencia.id %>/vinculos">
-                            Consultar vínculos
+                            Gerenciar chamado
                         </a>
 
                     <% } %>
+
                 </li>
 
             <% }) %>
@@ -206,12 +268,19 @@
 
     <% if (usuario.role === 'GESTOR') { %>
 
-        <a href="/gestor/chamados">Voltar aos chamados</a>
+        <p>
+            <a href="/gestor/chamados/<%= chamado.id %>/historico">
+                Consultar histórico administrativo
+            </a>
+        </p>
+
+        <p><a href="/gestor/chamados">Voltar aos chamados</a></p>
 
     <% } else { %>
 
-        <a href="/tecnico/atendimentos">Voltar aos atendimentos</a>
+        <p><a href="/tecnico/atendimentos">Voltar aos atendimentos</a></p>
 
     <% } %>
+
 </body>
 </html>
