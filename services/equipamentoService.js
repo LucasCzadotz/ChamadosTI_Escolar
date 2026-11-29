@@ -28,6 +28,35 @@ async function listarEquipamentos() {
     return await equipamentoRepository.listarTodos();
 }
 
+async function buscarEquipamento(id) {
+    if (!Number.isInteger(id) || id <= 0) {
+        throw new Error('Equipamento inválido.');
+    }
+
+    return await equipamentoRepository.buscarPorId(id);
+}
+
+async function editarEquipamento(id, dados) {
+    const equipamento = await buscarEquipamento(id);
+
+    if (!equipamento) {
+        throw new Error('Equipamento não encontrado.');
+    }
+
+    const { descricao, localizacao } = dados;
+
+    if ([descricao, localizacao].some(
+        campo => typeof campo !== 'string' || !campo.trim()
+    )) {
+        throw new Error('Todos os campos são obrigatórios.');
+    }
+
+    return await equipamentoRepository.atualizar(id, {
+        descricao: descricao.trim(),
+        localizacao: localizacao.trim()
+    });
+}
+
 async function consultarHistorico(id) {
     if (!Number.isInteger(id) || id <= 0) {
         throw new Error('Equipamento inválido.');
@@ -39,5 +68,7 @@ async function consultarHistorico(id) {
 module.exports = {
     cadastrarEquipamento,
     listarEquipamentos,
+    buscarEquipamento,
+    editarEquipamento,
     consultarHistorico
 };

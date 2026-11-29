@@ -322,10 +322,15 @@ async function encerrarChamado(chamadoId, tecnicoId, observacaoFinal) {
 }
 
 async function vincularEquipamento(chamadoId, equipamentoId, autorId) {
-    if ([chamadoId, equipamentoId, autorId].some(
+    if ([chamadoId, autorId].some(
         id => !Number.isInteger(id) || id <= 0
     )) {
         throw new Error('Identificador inválido.');
+    }
+
+    if (equipamentoId !== null &&
+        (!Number.isInteger(equipamentoId) || equipamentoId <= 0)) {
+        throw new Error('Equipamento inválido.');
     }
 
     return await chamadoRepository.vincularEquipamento(
@@ -336,10 +341,15 @@ async function vincularEquipamento(chamadoId, equipamentoId, autorId) {
 }
 
 async function vincularRecorrencia(chamadoId, chamadoAnteriorId, autorId) {
-    if ([chamadoId, chamadoAnteriorId, autorId].some(
+    if ([chamadoId, autorId].some(
         id => !Number.isInteger(id) || id <= 0
     )) {
         throw new Error('Identificador inválido.');
+    }
+
+    if (chamadoAnteriorId !== null &&
+        (!Number.isInteger(chamadoAnteriorId) || chamadoAnteriorId <= 0)) {
+        throw new Error('Chamado anterior inválido.');
     }
 
     return await chamadoRepository.vincularRecorrencia(
@@ -347,6 +357,14 @@ async function vincularRecorrencia(chamadoId, chamadoAnteriorId, autorId) {
         chamadoAnteriorId,
         autorId
     );
+}
+
+async function consultarDetalhesTecnicos(chamadoId) {
+    if (!Number.isInteger(chamadoId) || chamadoId <= 0) {
+        throw new Error('Chamado inválido.');
+    }
+
+    return await chamadoRepository.consultarDetalhesTecnicos(chamadoId);
 }
 
 module.exports = {
@@ -366,5 +384,6 @@ module.exports = {
     registrarIntervencao,
     encerrarChamado,
     vincularEquipamento,
-    vincularRecorrencia
+    vincularRecorrencia,
+    consultarDetalhesTecnicos
 };

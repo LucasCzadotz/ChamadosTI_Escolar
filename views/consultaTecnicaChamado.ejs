@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Consulta técnica do chamado</title>
+</head>
+<body>
+
+    <h1>Consulta técnica do chamado #<%= chamado.id %></h1>
+
+    <p>Consulta somente para leitura.</p>
+
+    <p><strong>Tipo:</strong> <%= chamado.tipo %></p>
+
+    <p><strong>Localização:</strong> <%= chamado.localizacao %></p>
+
+    <p><strong>Descrição:</strong> <%= chamado.descricao %></p>
+
+    <p><strong>Status:</strong> <%= chamado.status %></p>
+
+    <p>
+        <strong>Abertura:</strong>
+        <%= chamado.criadoEm.toLocaleString('pt-BR') %>
+    </p>
+
+    <p>
+        <strong>Técnico responsável:</strong>
+        <%= chamado.tecnico ? chamado.tecnico.nomeCompleto : 'Não atribuído' %>
+    </p>
+
+    <p>
+        <strong>Equipamento:</strong>
+
+        <% if (chamado.equipamento) { %>
+
+            <%= chamado.equipamento.patrimonio %> -
+            <%= chamado.equipamento.descricao %>
+
+        <% } else { %>
+
+            Nenhum equipamento vinculado.
+
+        <% } %>
+    </p>
+
+    <p>
+        <strong>Incidente:</strong>
+
+        <% if (chamado.incidente) { %>
+
+            #<%= chamado.incidente.id %> -
+            <%= chamado.incidente.titulo %>
+            (<%= chamado.incidente.status %>)
+
+        <% } else { %>
+
+            Nenhum incidente associado.
+
+        <% } %>
+    </p>
+
+    <% if (chamado.chamadoAnteriorId) { %>
+
+        <p>
+            <strong>Recorrência:</strong>
+
+            <a href="/chamados/<%= chamado.chamadoAnteriorId %>/consulta-tecnica">
+                Chamado #<%= chamado.chamadoAnteriorId %>
+            </a>
+        </p>
+
+    <% } %>
+
+    <hr>
+
+    <h2>Intervenções técnicas</h2>
+
+    <% if (chamado.intervencoes.length === 0) { %>
+
+        <p>Nenhuma intervenção registrada.</p>
+
+    <% } else { %>
+
+        <table border="1">
+            <thead>
+                <tr>
+                    <th>Data</th>
+                    <th>Técnico</th>
+                    <th>Descrição</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <% chamado.intervencoes.forEach(intervencao => { %>
+
+                    <tr>
+                        <td><%= intervencao.criadoEm.toLocaleString('pt-BR') %></td>
+                        <td><%= intervencao.tecnico.nomeCompleto %></td>
+                        <td><%= intervencao.descricao %></td>
+                    </tr>
+
+                <% }) %>
+
+            </tbody>
+        </table>
+
+    <% } %>
+
+    <% if (chamado.status === 'ENCERRADO') { %>
+
+        <hr>
+
+        <h2>Conclusão do atendimento</h2>
+
+        <p><%= chamado.observacaoFinal %></p>
+
+        <% if (chamado.encerradoEm) { %>
+
+            <p>
+                <strong>Encerramento:</strong>
+                <%= chamado.encerradoEm.toLocaleString('pt-BR') %>
+            </p>
+
+        <% } %>
+
+    <% } %>
+
+    <hr>
+
+    <% if (chamado.equipamentoId) { %>
+
+        <p>
+            <a href="/equipamentos/<%= chamado.equipamentoId %>/historico">
+                Consultar histórico do equipamento
+            </a>
+        </p>
+
+    <% } %>
+
+    <% if (usuario.role === 'GESTOR') { %>
+
+        <p><a href="/gestor/chamados">Voltar aos chamados</a></p>
+
+    <% } else { %>
+
+        <p><a href="/tecnico/atendimentos">Voltar aos atendimentos</a></p>
+
+    <% } %>
+
+</body>
+</html>

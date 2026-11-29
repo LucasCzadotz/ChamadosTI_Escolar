@@ -27,7 +27,7 @@ async function exibirFormulario(req, res, next) {
         const equipamentos = await equipamentoService.listarEquipamentos();
 
         let chamadosAnteriores = [];
-        let possuiRecorrencias = false;
+        let recorrencias = [];
 
         if (chamado.equipamentoId) {
             const equipamento = await equipamentoService.consultarHistorico(
@@ -39,19 +39,20 @@ async function exibirFormulario(req, res, next) {
                     anterior => anterior.criadoEm < chamado.criadoEm
                 );
 
-                possuiRecorrencias = equipamento.chamados.some(
+                recorrencias = equipamento.chamados.filter(
                     item => item.chamadoAnteriorId === chamado.id
                 );
             }
         }
 
         const podeAlterarEquipamento =
-            !chamado.chamadoAnteriorId && !possuiRecorrencias;
+            !chamado.chamadoAnteriorId && recorrencias.length === 0;
 
         res.render('vincularChamado', {
             chamado,
             equipamentos,
             chamadosAnteriores,
+            recorrencias,
             podeAlterarEquipamento,
             usuario: req.usuario,
             erro: req.query.erro || null
@@ -65,9 +66,13 @@ async function vincularEquipamento(req, res) {
     const id = Number(req.params.id);
 
     try {
+        const equipamentoId = req.body.equipamentoId === 'remover'
+            ? null
+            : Number(req.body.equipamentoId);
+
         await chamadoService.vincularEquipamento(
             id,
-            Number(req.body.equipamentoId),
+            equipamentoId,
             req.usuario.id
         );
 
@@ -83,9 +88,13 @@ async function vincularRecorrencia(req, res) {
     const id = Number(req.params.id);
 
     try {
+        const chamadoAnteriorId = req.body.chamadoAnteriorId === 'remover'
+            ? null
+            : Number(req.body.chamadoAnteriorId);
+
         await chamadoService.vincularRecorrencia(
             id,
-            Number(req.body.chamadoAnteriorId),
+            chamadoAnteriorId,
             req.usuario.id
         );
 
@@ -97,8 +106,32 @@ async function vincularRecorrencia(req, res) {
     }
 }
 
+async function consultarDetalhesTecnicos(req, res, next) {
+    try {
+        const id = Number(req.params.id);
+
+        if (!Number.isInteger(id) || id <= 0) {
+            return res.status(400).send('Chamado inválido.');
+        }
+
+        const chamado = await chamadoService.consultarDetalhesTecnicos(id);
+
+        if (!chamado) {
+            return res.status(404).send('Chamado não encontrado.');
+        }
+
+        res.render('consultaTecnicaChamado', {
+            chamado,
+            usuario: req.usuario
+        });
+    } catch (erro) {
+        next(erro);
+    }
+}
+
 module.exports = {
     exibirFormulario,
     vincularEquipamento,
-    vincularRecorrencia
+    vincularRecorrencia,
+    consultarDetalhesTecnicos
 };

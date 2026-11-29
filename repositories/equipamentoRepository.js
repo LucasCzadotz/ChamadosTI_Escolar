@@ -26,6 +26,13 @@ async function listarTodos() {
     });
 }
 
+async function atualizar(id, dados) {
+    return await prisma.equipamento.update({
+        where: { id },
+        data: dados
+    });
+}
+
 async function consultarHistorico(id) {
     return await prisma.equipamento.findUnique({
         where: { id },
@@ -44,5 +51,6 @@ module.exports = {
     buscarPorPatrimonio,
     buscarPorId,
     listarTodos,
+    atualizar,
     consultarHistorico
 };

@@ -48,41 +48,64 @@
 
     <% if (!podeAlterarEquipamento) { %>
 
-        <p>O equipamento não pode ser alterado enquanto houver vínculo de recorrência.</p>
-
-    <% } else if (equipamentosDisponiveis.length > 0) { %>
-
-        <form action="/chamados/<%= chamado.id %>/equipamento" method="POST">
-
-            <label for="equipamentoId">
-                <%= equipamentoAtual ? 'Novo equipamento:' : 'Equipamento:' %>
-            </label>
-
-            <select id="equipamentoId" name="equipamentoId" required>
-
-                <option value="">Selecione</option>
-
-                <% equipamentosDisponiveis.forEach(equipamento => { %>
-
-                    <option value="<%= equipamento.id %>">
-                        <%= equipamento.patrimonio %> -
-                        <%= equipamento.descricao %> -
-                        <%= equipamento.localizacao %>
-                    </option>
-
-                <% }) %>
-
-            </select>
-
-            <button type="submit">
-                <%= equipamentoAtual ? 'Corrigir equipamento' : 'Vincular equipamento' %>
-            </button>
-
-        </form>
+        <p>
+            Remova os vínculos de recorrência antes de alterar
+            ou remover o equipamento.
+        </p>
 
     <% } else { %>
 
-        <p>Nenhum outro equipamento disponível para vinculação.</p>
+        <% if (equipamentosDisponiveis.length > 0) { %>
+
+            <form action="/chamados/<%= chamado.id %>/equipamento" method="POST">
+
+                <label for="equipamentoId">
+                    <%= equipamentoAtual ? 'Novo equipamento:' : 'Equipamento:' %>
+                </label>
+
+                <select id="equipamentoId" name="equipamentoId" required>
+
+                    <option value="">Selecione</option>
+
+                    <% equipamentosDisponiveis.forEach(equipamento => { %>
+
+                        <option value="<%= equipamento.id %>">
+                            <%= equipamento.patrimonio %> -
+                            <%= equipamento.descricao %> -
+                            <%= equipamento.localizacao %>
+                        </option>
+
+                    <% }) %>
+
+                </select>
+
+                <button type="submit">
+                    <%= equipamentoAtual ? 'Corrigir equipamento' : 'Vincular equipamento' %>
+                </button>
+
+            </form>
+
+        <% } else { %>
+
+            <p>Nenhum outro equipamento disponível para vinculação.</p>
+
+        <% } %>
+
+        <% if (equipamentoAtual) { %>
+
+            <br>
+
+            <form action="/chamados/<%= chamado.id %>/equipamento" method="POST">
+
+                <input type="hidden" name="equipamentoId" value="remover">
+
+                <button type="submit">
+                    Remover vínculo com equipamento
+                </button>
+
+            </form>
+
+        <% } %>
 
     <% } %>
 
@@ -94,10 +117,21 @@
 
     <% if (chamado.chamadoAnteriorId) { %>
 
-        <p>
-            Recorrência do chamado
-            #<%= chamado.chamadoAnteriorId %>.
-        </p>
+    <p>
+        Recorrência do chamado
+
+        <a href="/chamados/<%= chamado.chamadoAnteriorId %>/consulta-tecnica">
+            #<%= chamado.chamadoAnteriorId %>
+        </a>.
+    </p>
+
+        <form action="/chamados/<%= chamado.id %>/recorrencia" method="POST">
+
+            <input type="hidden" name="chamadoAnteriorId" value="remover">
+
+            <button type="submit">Remover recorrência</button>
+
+        </form>
 
     <% } else if (!chamado.equipamentoId) { %>
 
@@ -132,6 +166,39 @@
             <button type="submit">Vincular recorrência</button>
 
         </form>
+
+    <% } %>
+
+    <h3>Chamados recorrentes deste chamado</h3>
+
+    <% if (recorrencias.length === 0) { %>
+
+        <p>Nenhum chamado recorrente vinculado.</p>
+
+    <% } else { %>
+
+        <ul>
+
+            <% recorrencias.forEach(recorrencia => { %>
+
+                <li>
+                    <a href="/chamados/<%= recorrencia.id %>/consulta-tecnica">#<%= recorrencia.id %></a> -
+                    <%= recorrencia.descricao %> -
+                    <%= recorrencia.status %>
+
+                    <% if (usuario.role === 'GESTOR' ||
+                        recorrencia.tecnicoId === usuario.id) { %>
+
+                        <a href="/chamados/<%= recorrencia.id %>/vinculos">
+                            Consultar vínculos
+                        </a>
+
+                    <% } %>
+                </li>
+
+            <% }) %>
+
+        </ul>
 
     <% } %>
 

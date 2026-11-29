@@ -25,4 +25,11 @@ router.post(
     vinculoController.vincularRecorrencia
 );
 
+router.get(
+    '/chamados/:id/consulta-tecnica',
+    autenticar,
+    autorizar('TECNICO', 'GESTOR'),
+    vinculoController.consultarDetalhesTecnicos
+);
+
 module.exports = router;

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Editar equipamento</title>
+</head>
+<body>
+
+    <h1>Editar equipamento</h1>
+
+    <% if (erro) { %>
+        <p style="color: red;"><%= erro %></p>
+    <% } %>
+
+    <p>
+        <strong>Patrimônio:</strong>
+        <%= equipamento.patrimonio %>
+    </p>
+
+    <form action="/equipamentos/<%= equipamento.id %>/editar" method="POST">
+
+        <label for="descricao">Descrição:</label>
+
+        <input
+            type="text"
+            id="descricao"
+            name="descricao"
+            value="<%= equipamento.descricao %>"
+            required
+        >
+
+        <br><br>
+
+        <label for="localizacao">Localização:</label>
+
+        <input
+            type="text"
+            id="localizacao"
+            name="localizacao"
+            value="<%= equipamento.localizacao %>"
+            required
+        >
+
+        <br><br>
+
+        <button type="submit">Salvar alterações</button>
+
+    </form>
+
+    <p><a href="/equipamentos">Cancelar e voltar</a></p>
+
+</body>
+</html>

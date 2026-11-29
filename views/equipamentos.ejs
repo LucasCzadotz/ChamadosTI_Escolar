@@ -11,6 +11,10 @@
         <p style="color: red;"><%= erro %></p>
     <% } %>
 
+    <% if (sucesso) { %>
+        <p style="color: green;">Equipamento atualizado com sucesso.</p>
+    <% } %>
+
     <h2>Cadastrar equipamento</h2>
 
     <form action="/equipamentos" method="POST">
@@ -56,6 +60,13 @@
                             <a href="/equipamentos/<%= equipamento.id %>/historico">
                                 Consultar histórico
                             </a>
+
+                            <% if (usuario.role === 'GESTOR') { %>
+                                |
+                                <a href="/equipamentos/<%= equipamento.id %>/editar">
+                                    Editar
+                                </a>
+                            <% } %>
                         </td>
                     </tr>
                 <% }) %>

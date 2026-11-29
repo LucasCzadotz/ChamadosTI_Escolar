@@ -246,6 +246,7 @@ async function listarPorTecnico(tecnicoId) {
         },
         include: {
             equipamento: true,
+            incidente: true,
             solicitante: {
                 select: {
                     nomeCompleto: true
@@ -404,15 +405,19 @@ async function vincularEquipamento(chamadoId, equipamentoId, autorId) {
         });
 
         if (chamado.chamadoAnteriorId !== null || recorrencias > 0) {
-            throw new Error('Não é possível alterar o equipamento de um chamado com vínculos de recorrência.');
+            throw new Error('Remova os vínculos de recorrência antes de alterar o equipamento.');
         }
 
-        const equipamento = await tx.equipamento.findUnique({
-            where: { id: equipamentoId }
-        });
+        let equipamento = null;
 
-        if (!equipamento) {
-            throw new Error('Equipamento não encontrado.');
+        if (equipamentoId !== null) {
+            equipamento = await tx.equipamento.findUnique({
+                where: { id: equipamentoId }
+            });
+
+            if (!equipamento) {
+                throw new Error('Equipamento não encontrado.');
+            }
         }
 
         const resultado = await tx.chamado.update({
@@ -420,18 +425,26 @@ async function vincularEquipamento(chamadoId, equipamentoId, autorId) {
             data: { equipamentoId }
         });
 
-        const alteracao = chamado.equipamentoId !== null;
+        let tipo;
+        let observacao;
+
+        if (equipamentoId === null) {
+            tipo = 'DESVINCULO_EQUIPAMENTO';
+            observacao = `Equipamento removido: ${chamado.equipamento.patrimonio}.`;
+        } else if (chamado.equipamentoId !== null) {
+            tipo = 'CORRECAO_EQUIPAMENTO';
+            observacao = `Equipamento anterior: ${chamado.equipamento.patrimonio}. Novo equipamento: ${equipamento.patrimonio}.`;
+        } else {
+            tipo = 'VINCULO_EQUIPAMENTO';
+            observacao = `Equipamento vinculado: ${equipamento.patrimonio}.`;
+        }
 
         await tx.alteracaoChamado.create({
             data: {
-                tipo: alteracao
-                    ? 'CORRECAO_EQUIPAMENTO'
-                    : 'VINCULO_EQUIPAMENTO',
+                tipo,
                 chamadoId,
                 autorId,
-                observacao: alteracao
-                    ? `Equipamento anterior: ${chamado.equipamento.patrimonio}. Novo equipamento: ${equipamento.patrimonio}.`
-                    : `Equipamento vinculado: ${equipamento.patrimonio}`
+                observacao
             }
         });
 
@@ -445,15 +458,11 @@ async function vincularRecorrencia(chamadoId, chamadoAnteriorId, autorId) {
             where: { id: chamadoId }
         });
 
-        const anterior = await tx.chamado.findUnique({
-            where: { id: chamadoAnteriorId }
-        });
-
         const autor = await tx.usuario.findUnique({
             where: { id: autorId }
         });
 
-        if (!chamado || !anterior) {
+        if (!chamado) {
             throw new Error('Chamado não encontrado.');
         }
 
@@ -464,21 +473,35 @@ async function vincularRecorrencia(chamadoId, chamadoAnteriorId, autorId) {
             throw new Error('Você não possui permissão para esta operação.');
         }
 
-        if (chamadoId === chamadoAnteriorId) {
-            throw new Error('Um chamado não pode ser recorrência de si mesmo.');
+        if (chamado.chamadoAnteriorId === chamadoAnteriorId) {
+            return chamado;
         }
 
-        if (!chamado.equipamentoId ||
-            chamado.equipamentoId !== anterior.equipamentoId) {
-            throw new Error('Os chamados devem pertencer ao mesmo equipamento.');
-        }
+        if (chamadoAnteriorId !== null) {
+            const anterior = await tx.chamado.findUnique({
+                where: { id: chamadoAnteriorId }
+            });
 
-        if (anterior.criadoEm >= chamado.criadoEm) {
-            throw new Error('Selecione um chamado anterior ao atual.');
-        }
+            if (!anterior) {
+                throw new Error('Chamado anterior não encontrado.');
+            }
 
-        if (chamado.chamadoAnteriorId !== null) {
-            throw new Error('O chamado já possui uma recorrência vinculada.');
+            if (chamadoId === chamadoAnteriorId) {
+                throw new Error('Um chamado não pode ser recorrência de si mesmo.');
+            }
+
+            if (!chamado.equipamentoId ||
+                chamado.equipamentoId !== anterior.equipamentoId) {
+                throw new Error('Os chamados devem pertencer ao mesmo equipamento.');
+            }
+
+            if (anterior.criadoEm >= chamado.criadoEm) {
+                throw new Error('Selecione um chamado anterior ao atual.');
+            }
+
+            if (chamado.chamadoAnteriorId !== null) {
+                throw new Error('Remova a recorrência atual antes de vincular outra.');
+            }
         }
 
         const resultado = await tx.chamado.update({
@@ -488,14 +511,45 @@ async function vincularRecorrencia(chamadoId, chamadoAnteriorId, autorId) {
 
         await tx.alteracaoChamado.create({
             data: {
-                tipo: 'VINCULO_RECORRENCIA',
+                tipo: chamadoAnteriorId === null
+                    ? 'DESVINCULO_RECORRENCIA'
+                    : 'VINCULO_RECORRENCIA',
                 chamadoId,
                 autorId,
-                observacao: `Recorrência do chamado #${chamadoAnteriorId}`
+                observacao: chamadoAnteriorId === null
+                    ? `Removida recorrência do chamado #${chamado.chamadoAnteriorId}.`
+                    : `Recorrência do chamado #${chamadoAnteriorId}.`
             }
         });
 
         return resultado;
+    });
+}
+
+async function consultarDetalhesTecnicos(id) {
+    return await prisma.chamado.findUnique({
+        where: { id },
+        include: {
+            equipamento: true,
+            incidente: true,
+            tecnico: {
+                select: {
+                    nomeCompleto: true
+                }
+            },
+            intervencoes: {
+                include: {
+                    tecnico: {
+                        select: {
+                            nomeCompleto: true
+                        }
+                    }
+                },
+                orderBy: {
+                    criadoEm: 'asc'
+                }
+            }
+        }
     });
 }
 
@@ -513,5 +567,6 @@ module.exports = {
     alterarEstado,
     encerrarChamado,
     vincularEquipamento,
-    vincularRecorrencia
+    vincularRecorrencia,
+    consultarDetalhesTecnicos
 };

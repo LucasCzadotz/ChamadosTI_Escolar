@@ -29,7 +29,7 @@
             <tbody>
                 <% equipamento.chamados.forEach(chamado => { %>
                     <tr>
-                        <td><%= chamado.id %></td>
+                        <td><a href="/chamados/<%= chamado.id %>/consulta-tecnica">#<%= chamado.id %></a></td>
                         <td><%= chamado.tipo %></td>
                         <td><%= chamado.descricao %></td>
                         <td><%= chamado.status %></td>

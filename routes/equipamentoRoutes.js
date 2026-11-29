@@ -25,4 +25,18 @@ router.get(
     equipamentoController.consultarHistorico
 );
 
+router.get(
+    '/equipamentos/:id/editar',
+    autenticar,
+    autorizar('GESTOR'),
+    equipamentoController.exibirEdicao
+);
+
+router.post(
+    '/equipamentos/:id/editar',
+    autenticar,
+    autorizar('GESTOR'),
+    equipamentoController.editarEquipamento
+);
+
 module.exports = router;
