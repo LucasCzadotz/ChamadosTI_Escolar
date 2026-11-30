@@ -1,33 +1,78 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cadastro de Usuário</title>
+    <%- include('partials/head', { titulo: 'Cadastro' }) %>
 </head>
 <body>
 
-    <h1>Cadastrar Usuário</h1>
+    <%- include('partials/header') %>
 
-    <% if (erro) { %>
-        <p style="color: red;"><%= erro %></p>
-    <% } %>
+    <main class="area-autenticacao">
 
-    <form action="/cadastro" method="POST">
+        <section class="cartao cartao-autenticacao">
 
-        <label>Nome completo:</label>
-        <input type="text" name="nomeCompleto" required>
+            <h1>Criar conta</h1>
 
-        <label>E-mail:</label>
-        <input type="email" name="email" required>
+            <p class="subtitulo">
+                Cadastre-se para abrir e acompanhar chamados de TI.
+            </p>
 
-        <label>Senha:</label>
-        <input type="password" name="senha" minlength="8" required>
-        
-        <button type="submit">Cadastrar</button>
+            <% if (erro) { %>
+                <div class="mensagem mensagem-erro">
+                    <%= erro %>
+                </div>
+            <% } %>
 
-    </form>
+            <form action="/cadastro" method="POST">
+
+                <div class="campo">
+                    <label for="nomeCompleto">Nome completo</label>
+                    <input
+                        type="text"
+                        id="nomeCompleto"
+                        name="nomeCompleto"
+                        autocomplete="name"
+                        required
+                    >
+                </div>
+
+                <div class="campo">
+                    <label for="email">E-mail</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        autocomplete="email"
+                        required
+                    >
+                </div>
+
+                <div class="campo">
+                    <label for="senha">Senha</label>
+                    <input
+                        type="password"
+                        id="senha"
+                        name="senha"
+                        autocomplete="new-password"
+                        minlength="8"
+                        required
+                    >
+                </div>
+
+                <button type="submit">Cadastrar</button>
+
+            </form>
+
+            <p class="link-autenticacao">
+                Já possui conta?
+                <a href="/login">Entrar</a>
+            </p>
+
+        </section>
+
+    </main>
+
+     
 
 </body>
 </html>

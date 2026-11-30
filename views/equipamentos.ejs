@@ -1,79 +1,122 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <title>Equipamentos</title>
+    <%- include('partials/head', { titulo: 'Equipamentos' }) %>
 </head>
 <body>
-    <h1>Equipamentos</h1>
 
-    <% if (erro) { %>
-        <p style="color: red;"><%= erro %></p>
-    <% } %>
+    <%- include('partials/header', { autenticado: true }) %>
 
-    <% if (sucesso) { %>
-        <p style="color: green;">Equipamento atualizado com sucesso.</p>
-    <% } %>
+    <main class="container">
 
-    <h2>Cadastrar equipamento</h2>
+        <h1>Equipamentos</h1>
 
-    <form action="/equipamentos" method="POST">
-        <label for="patrimonio">Patrimônio:</label>
-        <input type="text" id="patrimonio" name="patrimonio" required>
+        <% if (erro) { %>
+            <div class="mensagem mensagem-erro">
+                <%= erro %>
+            </div>
+        <% } %>
 
-        <br><br>
+        <% if (sucesso) { %>
+            <div class="mensagem mensagem-sucesso">
+                Equipamento atualizado com sucesso.
+            </div>
+        <% } %>
 
-        <label for="descricao">Descrição:</label>
-        <input type="text" id="descricao" name="descricao" required>
+        <section class="cartao secao-formulario">
 
-        <br><br>
+            <h2>Cadastrar equipamento</h2>
 
-        <label for="localizacao">Localização:</label>
-        <input type="text" id="localizacao" name="localizacao" required>
+            <form action="/equipamentos" method="POST">
 
-        <br><br>
+                <div class="campo">
+                    <label for="patrimonio">Patrimônio</label>
+                    <input type="text" id="patrimonio" name="patrimonio" required>
+                </div>
 
-        <button type="submit">Cadastrar</button>
-    </form>
+                <div class="campo">
+                    <label for="descricao">Descrição</label>
+                    <input type="text" id="descricao" name="descricao" required>
+                </div>
 
-    <h2>Equipamentos cadastrados</h2>
+                <div class="campo">
+                    <label for="localizacao">Localização</label>
+                    <input type="text" id="localizacao" name="localizacao" required>
+                </div>
 
-    <% if (equipamentos.length === 0) { %>
-        <p>Nenhum equipamento cadastrado.</p>
-    <% } else { %>
-        <table border="1">
-            <thead>
-                <tr>
-                    <th>Patrimônio</th>
-                    <th>Descrição</th>
-                    <th>Localização</th>
-                    <th>Ações</th>
-                </tr>
-            </thead>
-            <tbody>
-                <% equipamentos.forEach(equipamento => { %>
-                    <tr>
-                        <td><%= equipamento.patrimonio %></td>
-                        <td><%= equipamento.descricao %></td>
-                        <td><%= equipamento.localizacao %></td>
-                        <td>
-                            <a href="/equipamentos/<%= equipamento.id %>/historico">
-                                Consultar histórico
-                            </a>
+                <button type="submit">Cadastrar equipamento</button>
 
-                            <% if (usuario.role === 'GESTOR') { %>
-                                |
-                                <a href="/equipamentos/<%= equipamento.id %>/editar">
-                                    Editar
-                                </a>
-                            <% } %>
-                        </td>
-                    </tr>
-                <% }) %>
-            </tbody>
-        </table>
-    <% } %>
+            </form>
 
-    <p><a href="/">Voltar ao início</a></p>
+        </section>
+
+        <section class="secao-conteudo">
+
+            <h2>Equipamentos cadastrados (<%= equipamentos.length %>)</h2>
+
+            <% if (equipamentos.length === 0) { %>
+
+                <div class="cartao estado-vazio">
+                    <p>Nenhum equipamento cadastrado.</p>
+                </div>
+
+            <% } else { %>
+
+                <div class="tabela-container">
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Patrimônio</th>
+                                <th>Descrição</th>
+                                <th>Localização</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <% equipamentos.forEach(equipamento => { %>
+
+                                <tr>
+                                    <td><%= equipamento.patrimonio %></td>
+                                    <td><%= equipamento.descricao %></td>
+                                    <td><%= equipamento.localizacao %></td>
+
+                                    <td>
+                                        <a href="/equipamentos/<%= equipamento.id %>/historico">
+                                            Consultar histórico
+                                        </a>
+
+                                        <% if (usuario.role === 'GESTOR') { %>
+
+                                            |
+                                            <a href="/equipamentos/<%= equipamento.id %>/editar">
+                                                Editar
+                                            </a>
+
+                                        <% } %>
+                                    </td>
+                                </tr>
+
+                            <% }) %>
+
+                        </tbody>
+                    </table>
+
+                </div>
+
+            <% } %>
+
+        </section>
+
+        <div class="acoes">
+            <a href="/">Voltar ao início</a>
+        </div>
+
+    </main>
+
+     
+
 </body>
 </html>

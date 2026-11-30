@@ -1,46 +1,77 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Início - Chamados TI</title>
+    <%- include('partials/head', { titulo: 'Início' }) %>
 </head>
 <body>
+    <%- include('partials/header', { autenticado: true }) %>
 
-    <h1>Sistema de Chamados de TI</h1>
+    <main class="container">
+        <div class="titulo-pagina">
+            <h1>Bem-vindo, <%= usuario.nomeCompleto %></h1>
+        </div>
 
-    <h2>Bem-vindo, <%= usuario.nomeCompleto %>!</h2>
+        <% if (usuario.role === 'SOLICITANTE') { %>
+            <div class="menu-inicial">
+                <a href="/chamados/novo" class="menu-item">
+                    <h2>Abrir chamado</h2>
+                    <p>Solicite atendimento ou orientação técnica.</p>
+                </a>
 
-    <p>Perfil: <%= usuario.role %></p>
+                <a href="/chamados/meus" class="menu-item">
+                    <h2>Meus chamados</h2>
+                    <p>Acompanhe suas solicitações e atendimentos.</p>
+                </a>
+            </div>
+        <% } %>
 
-    <% if (usuario.role === 'SOLICITANTE') { %>
-        <h3>Painel do Solicitante</h3>
-        <p>Aqui você poderá abrir e acompanhar seus chamados.</p>
-        <a href="/chamados/novo">Abrir chamado</a>
-        <a href="/chamados/meus">Meus chamados</a>
-    <% } %>
+        <% if (usuario.role === 'TECNICO') { %>
+            <div class="menu-inicial">
+                <a href="/tecnico/chamados" class="menu-item">
+                    <h2>Painel de chamados</h2>
+                    <p>Consulte os chamados disponíveis para atendimento.</p>
+                </a>
 
-    <% if (usuario.role === 'TECNICO') { %>
-        <h3>Painel do Técnico</h3>
-        <p>Aqui você poderá visualizar e atender chamados.</p>
-        <a href="/tecnico/chamados">Painel de chamados</a>
-        <p><a href="/tecnico/atendimentos">Meus atendimentos</a></p>
-        <p><a href="/equipamentos">Gerenciar equipamentos</a></p>
-    <% } %>
+                <a href="/tecnico/atendimentos" class="menu-item">
+                    <h2>Meus atendimentos</h2>
+                    <p>Gerencie os chamados sob sua responsabilidade.</p>
+                </a>
 
-    <% if (usuario.role === 'GESTOR') { %>
-        <h3>Painel do Gestor</h3>
-        <p>Aqui você poderá gerenciar chamados e técnicos.</p>
-        <a href="/gestor/chamados">Gerenciar chamados</a>
-        <a href="/gestor/ausencias/nova">Cadastrar ausência programada</a>
-        <p><a href="/equipamentos">Gerenciar equipamentos</a></p>
-        <p><a href="/gestor/incidentes">Gerenciar incidentes</a></p>
-        <p><a href="/gestor/usuarios">Gerenciar usuários</a></p>
-    <% } %>
+                <a href="/equipamentos" class="menu-item">
+                    <h2>Equipamentos</h2>
+                    <p>Consulte equipamentos e históricos de atendimento.</p>
+                </a>
+            </div>
+        <% } %>
 
-    <form action="/logout" method="POST">
-        <button type="submit">Sair</button>
-    </form>
+        <% if (usuario.role === 'GESTOR') { %>
+            <div class="menu-inicial">
+                <a href="/gestor/chamados" class="menu-item">
+                    <h2>Gerenciar chamados</h2>
+                    <p>Distribua e acompanhe os atendimentos.</p>
+                </a>
 
+                <a href="/gestor/ausencias/nova" class="menu-item">
+                    <h2>Ausência programada</h2>
+                    <p>Informe períodos de indisponibilidade.</p>
+                </a>
+
+                <a href="/equipamentos" class="menu-item">
+                    <h2>Equipamentos</h2>
+                    <p>Cadastre e gerencie os equipamentos.</p>
+                </a>
+
+                <a href="/gestor/incidentes" class="menu-item">
+                    <h2>Incidentes</h2>
+                    <p>Gerencie problemas que afetam vários chamados.</p>
+                </a>
+
+                <a href="/gestor/usuarios" class="menu-item">
+                    <h2>Usuários</h2>
+                    <p>Consulte usuários e cadastre técnicos.</p>
+                </a>
+            </div>
+        <% } %>
+    </main>
 </body>
 </html>

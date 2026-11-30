@@ -1,64 +1,138 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <title>Detalhes do Chamado</title>
+    <%- include('partials/head', { titulo: 'Detalhes do chamado' }) %>
 </head>
 <body>
 
-    <h1>Chamado #<%= chamado.id %></h1>
+    <%- include('partials/header', { autenticado: true }) %>
 
-    <p><strong>Tipo:</strong> <%= chamado.tipo %></p>
+    <main class="container">
 
-    <p><strong>Localização:</strong> <%= chamado.localizacao %></p>
+        <div class="titulo-pagina">
 
-    <p>
-        <strong>Equipamento:</strong>
+            <h1>Chamado #<%= chamado.id %></h1>
 
-        <% if (chamado.equipamento) { %>
+            <%- include('partials/status', {
+                status: chamado.status
+            }) %>
 
-            <%= chamado.equipamento.descricao %> -
-            Patrimônio <%= chamado.equipamento.patrimonio %>
+        </div>
 
-        <% } else { %>
+        <section class="cartao detalhes">
 
-            Não informado
+            <h2>Informações do chamado</h2>
 
-        <% } %>
-    </p>
+            <div class="detalhes-grid">
 
-    <p><strong>Descrição:</strong> <%= chamado.descricao %></p>
+                <div class="detalhe">
 
-    <p><strong>Status:</strong> <%= chamado.status %></p>
+                    <strong>Tipo</strong>
 
-    <p>
-        <strong>Aberto em:</strong>
-        <%= chamado.criadoEm.toLocaleString('pt-BR') %>
-    </p>
+                    <p>
+                        <%- include('partials/tipoChamado', {
+                            tipo: chamado.tipo
+                        }) %>
+                    </p>
 
-    <p>
-        <strong>Técnico responsável:</strong>
-        <%= chamado.tecnico ? chamado.tecnico.nomeCompleto : 'Aguardando atribuição' %>
-    </p>
+                </div>
 
-    <% if (chamado.status === 'ENCERRADO') { %>
+                <div class="detalhe">
 
-        <h2>Conclusão do atendimento</h2>
+                    <strong>Localização</strong>
 
-        <p><%= chamado.observacaoFinal %></p>
+                    <p><%= chamado.localizacao %></p>
 
-        <% if (chamado.encerradoEm) { %>
+                </div>
 
-            <p>
-                <strong>Encerrado em:</strong>
-                <%= chamado.encerradoEm.toLocaleString('pt-BR') %>
-            </p>
+                <div class="detalhe">
 
-        <% } %>
+                    <strong>Equipamento</strong>
 
-    <% } %>
+                    <p>
 
-    <p><a href="/chamados/meus">Voltar aos meus chamados</a></p>
+                        <% if (chamado.equipamento) { %>
+
+                            <%= chamado.equipamento.descricao %> -
+                            Patrimônio <%= chamado.equipamento.patrimonio %>
+
+                        <% } else { %>
+
+                            Não informado
+
+                        <% } %>
+
+                    </p>
+
+                </div>
+
+                <div class="detalhe">
+
+                    <strong>Técnico responsável</strong>
+
+                    <p>
+                        <%= chamado.tecnico
+                            ? chamado.tecnico.nomeCompleto
+                            : 'Aguardando atribuição' %>
+                    </p>
+
+                </div>
+
+                <div class="detalhe">
+
+                    <strong>Data de abertura</strong>
+
+                    <p>
+                        <%= chamado.criadoEm.toLocaleString('pt-BR') %>
+                    </p>
+
+                </div>
+
+            </div>
+
+            <hr>
+
+            <h2>Descrição do problema</h2>
+
+            <p class="texto-descricao"><%= chamado.descricao %></p>
+
+            <% if (chamado.status === 'ENCERRADO') { %>
+
+                <hr>
+
+                <h2>Conclusão do atendimento</h2>
+
+                <p class="texto-descricao"><%= chamado.observacaoFinal %></p>
+
+                <% if (chamado.encerradoEm) { %>
+
+                    <div class="detalhe">
+
+                        <strong>Data de encerramento</strong>
+
+                        <p>
+                            <%= chamado.encerradoEm.toLocaleString('pt-BR') %>
+                        </p>
+
+                    </div>
+
+                <% } %>
+
+            <% } %>
+
+        </section>
+
+        <div class="acoes">
+
+            <a href="/chamados/meus">
+                Voltar aos meus chamados
+            </a>
+
+        </div>
+
+    </main>
+
+     
 
 </body>
 </html>

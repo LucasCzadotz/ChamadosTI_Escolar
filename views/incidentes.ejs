@@ -1,93 +1,115 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <title>Gerenciar incidentes</title>
+    <%- include('partials/head', { titulo: 'Incidentes' }) %>
 </head>
 <body>
-    <h1>Gerenciar incidentes</h1>
 
-    <% if (erro) { %>
-        <p style="color: red;"><%= erro %></p>
-    <% } %>
+    <%- include('partials/header', { autenticado: true }) %>
 
-    <h2>Cadastrar incidente</h2>
+    <main class="container">
 
-    <form action="/gestor/incidentes" method="POST">
+        <h1>Gerenciar incidentes</h1>
 
-        <label for="titulo">Título:</label>
-        <br>
+        <% if (erro) { %>
+            <div class="mensagem mensagem-erro">
+                <%= erro %>
+            </div>
+        <% } %>
 
-        <input type="text" id="titulo" name="titulo" required>
+        <section class="cartao secao-formulario">
 
-        <br><br>
+            <h2>Cadastrar incidente</h2>
 
-        <label for="descricao">Descrição:</label>
-        <br>
+            <form action="/gestor/incidentes" method="POST">
 
-        <textarea
-            id="descricao"
-            name="descricao"
-            rows="5"
-            cols="50"
-            required
-        ></textarea>
+                <div class="campo">
+                    <label for="titulo">Título</label>
+                    <input type="text" id="titulo" name="titulo" required>
+                </div>
 
-        <br><br>
+                <div class="campo">
+                    <label for="descricao">Descrição</label>
+                    <textarea id="descricao" name="descricao" rows="5" required></textarea>
+                </div>
 
-        <button type="submit">Criar incidente</button>
+                <button type="submit">Criar incidente</button>
 
-    </form>
+            </form>
 
-    <hr>
+        </section>
 
-    <h2>Incidentes registrados</h2>
+        <h2>Incidentes registrados (<%= incidentes.length %>)</h2>
 
-    <% if (incidentes.length === 0) { %>
+        <% if (incidentes.length === 0) { %>
 
-        <p>Nenhum incidente registrado.</p>
+            <div class="cartao estado-vazio">
+                <p>Nenhum incidente registrado.</p>
+            </div>
 
-    <% } else { %>
+        <% } else { %>
 
-        <table border="1">
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Título</th>
-                    <th>Gestor</th>
-                    <th>Status</th>
-                    <th>Chamados vinculados</th>
-                    <th>Data de abertura</th>
-                    <th>Ações</th>
-                </tr>
-            </thead>
+            <div class="tabela-container">
 
-            <tbody>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Título</th>
+                            <th>Gestor</th>
+                            <th>Status</th>
+                            <th>Chamados vinculados</th>
+                            <th>Data de abertura</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
 
-                <% incidentes.forEach(incidente => { %>
+                    <tbody>
 
-                    <tr>
-                        <td><%= incidente.id %></td>
-                        <td><%= incidente.titulo %></td>
-                        <td><%= incidente.gestor.nomeCompleto %></td>
-                        <td><%= incidente.status %></td>
-                        <td><%= incidente._count.chamados %></td>
-                        <td><%= incidente.criadoEm.toLocaleString('pt-BR') %></td>
-                        <td>
-                            <a href="/gestor/incidentes/<%= incidente.id %>">
-                                Visualizar
-                            </a>
-                        </td>
-                    </tr>
+                        <% incidentes.forEach(incidente => { %>
 
-                <% }) %>
+                            <tr>
 
-            </tbody>
-        </table>
+                                <td>#<%= incidente.id %></td>
+                                <td><%= incidente.titulo %></td>
+                                <td><%= incidente.gestor.nomeCompleto %></td>
 
-    <% } %>
+                                <td>
+                                    <%- include('partials/status', {
+                                        status: incidente.status
+                                    }) %>
+                                </td>
 
-    <p><a href="/gestor/chamados">Voltar ao painel do gestor</a></p>
-    <p><a href="/">Voltar ao início</a></p>
+                                <td><%= incidente._count.chamados %></td>
+
+                                <td>
+                                    <%= incidente.criadoEm.toLocaleString('pt-BR') %>
+                                </td>
+
+                                <td>
+                                    <a href="/gestor/incidentes/<%= incidente.id %>">
+                                        Visualizar
+                                    </a>
+                                </td>
+
+                            </tr>
+
+                        <% }) %>
+
+                    </tbody>
+                </table>
+
+            </div>
+
+        <% } %>
+
+        <div class="acoes">
+            <a href="/">Voltar ao início</a>
+        </div>
+
+    </main>
+
+     
+
 </body>
 </html>

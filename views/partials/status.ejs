@@ -1,0 +1,12 @@
+<% const nomesStatus = {
+    DISPONIVEL: 'Disponível',
+    ATRIBUIDO: 'Atribuído',
+    EM_ANDAMENTO: 'Em andamento',
+    AGUARDANDO_RECURSO: 'Aguardando recurso',
+    ENCERRADO: 'Encerrado',
+    ABERTO: 'Aberto'
+}; %>
+
+<span class="status status-<%= status %>">
+    <%= nomesStatus[status] || status %>
+</span>

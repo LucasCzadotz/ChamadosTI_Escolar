@@ -1,75 +1,93 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <title>Painel do Técnico</title>
+    <%- include('partials/head', { titulo: 'Chamados disponíveis' }) %>
 </head>
 <body>
-    <h1>Chamados disponíveis</h1>
+    <%- include('partials/header', { autenticado: true }) %>
 
-    <% if (erro) { %>
-        <p><%= erro %></p>
-    <% } %>
+    <main class="container">
+        <div class="titulo-pagina">
+            <h1>Chamados disponíveis</h1>
+        </div>
 
-    <% if (chamados.length === 0) { %>
-        <p>Nenhum chamado disponível.</p>
-    <% } else { %>
-        <table border="1">
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Solicitante</th>
-                    <th>Tipo</th>
-                    <th>Localização</th>
-                    <th>Equipamento</th>
-                    <th>Descrição</th>
-                    <th>Abertura</th>
-                    <th>Situação</th>
-                    <th>Ação</th>
-                </tr>
-            </thead>
-            <tbody>
-                <% chamados.forEach(chamado => { %>
-                    <tr>
-                        <td><%= chamado.id %></td>
-                        <td><%= chamado.solicitante.nomeCompleto %></td>
-                        <td><%= chamado.tipo %></td>
-                        <td><%= chamado.localizacao %></td>
-                        <td>
-                            <% if (chamado.equipamento) { %>
-                                <%= chamado.equipamento.patrimonio %> -
-                                <%= chamado.equipamento.descricao %>
-                            <% } else { %>
-                                Não informado
-                            <% } %>
-                        </td>
-                        <td>
-                            <details>
-                                <summary>Visualizar descrição</summary>
-                                <p><%= chamado.descricao %></p>
-                            </details>
-                        </td>
-                        <td><%= chamado.criadoEm.toLocaleString('pt-BR') %></td>
-                        <td>
-                            <%= chamado.liberado ? 'Disponível' : 'Reservado ao Gestor' %>
-                        </td>
-                        <td>
-                            <% if (chamado.liberado) { %>
-                                <form action="/tecnico/chamados/<%= chamado.id %>/assumir" method="POST">
-                                    <button type="submit">Assumir</button>
-                                </form>
-                            <% } else { %>
-                                Aguardando liberação
-                            <% } %>
-                        </td>
-                    </tr>
-                <% }) %>
-            </tbody>
-        </table>
-    <% } %>
+        <% if (erro) { %>
+            <div class="mensagem mensagem-erro">
+                <%= erro %>
+            </div>
+        <% } %>
 
-    <p><a href="/tecnico/chamados">Atualizar lista</a></p>
-    <p><a href="/tecnico/atendimentos">Meus atendimentos</a></p>
-    <p><a href="/">Voltar ao início</a></p>
+        <% if (chamados.length === 0) { %>
+            <div class="cartao estado-vazio">
+                <p>Nenhum chamado disponível.</p>
+            </div>
+        <% } else { %>
+            <div class="tabela-container">
+                <table class="tabela-painel">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Solicitante</th>
+                            <th>Tipo</th>
+                            <th>Localização</th>
+                            <th>Equipamento</th>
+                            <th>Descrição</th>
+                            <th>Abertura</th>
+                            <th>Situação</th>
+                            <th>Ação</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <% chamados.forEach(chamado => { %>
+                            <tr>
+                                <td>#<%= chamado.id %></td>
+                                <td><%= chamado.solicitante.nomeCompleto %></td>
+                                <td>
+                                    <%- include('partials/tipoChamado', { tipo: chamado.tipo }) %>
+                                </td>
+                                <td><%= chamado.localizacao %></td>
+                                <td>
+                                    <% if (chamado.equipamento) { %>
+                                        <%= chamado.equipamento.patrimonio %> -
+                                        <%= chamado.equipamento.descricao %>
+                                    <% } else { %>
+                                        Não informado
+                                    <% } %>
+                                </td>
+                                <td class="coluna-descricao">
+                                    <details class="descricao-expandivel">
+                                        <summary>Visualizar</summary>
+                                        <p><%= chamado.descricao %></p>
+                                    </details>
+                                </td>
+                                <td><%= chamado.criadoEm.toLocaleString('pt-BR') %></td>
+                                <td>
+                                    <% if (chamado.liberado) { %>
+                                        <%- include('partials/status', { status: 'DISPONIVEL' }) %>
+                                    <% } else { %>
+                                        <span class="status status-reservado">
+                                            Reservado ao gestor
+                                        </span>
+                                    <% } %>
+                                </td>
+                                <td>
+                                    <% if (chamado.liberado) { %>
+                                        <form action="/tecnico/chamados/<%= chamado.id %>/assumir" method="POST">
+                                            <button type="submit">Assumir</button>
+                                        </form>
+                                    <% } else { %>
+                                        <span class="texto-secundario">
+                                            Aguardando liberação
+                                        </span>
+                                    <% } %>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+            </div>
+        <% } %>
+    </main>
 </body>
 </html>

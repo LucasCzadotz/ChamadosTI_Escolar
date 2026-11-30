@@ -1,30 +1,66 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Chamados TI</title>
+    <%- include('partials/head', { titulo: 'Login' }) %>
 </head>
 <body>
 
-    <h1>Entrar no Sistema</h1>
+    <%- include('partials/header') %>
 
-    <% if (erro) { %>
-        <p style="color: red;"><%= erro %></p>
-    <% } %>
+    <main class="area-autenticacao">
 
-    <form action="/login" method="POST">
-        <label>E-mail:</label>
-        <input type="email" name="email" required>
+        <section class="cartao cartao-autenticacao">
 
-        <label>Senha:</label>
-        <input type="password" name="senha" required>
+            <h1>Entrar no sistema</h1>
 
-        <button type="submit">Entrar</button>
-    </form>
+            <p class="subtitulo">
+                Informe seus dados para acessar o sistema.
+            </p>
 
-    <p>Não possui conta? <a href="/cadastro">Cadastre-se</a></p>
+            <% if (erro) { %>
+                <div class="mensagem mensagem-erro">
+                    <%= erro %>
+                </div>
+            <% } %>
+
+            <form action="/login" method="POST">
+
+                <div class="campo">
+                    <label for="email">E-mail</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        autocomplete="email"
+                        required
+                    >
+                </div>
+
+                <div class="campo">
+                    <label for="senha">Senha</label>
+                    <input
+                        type="password"
+                        id="senha"
+                        name="senha"
+                        autocomplete="current-password"
+                        required
+                    >
+                </div>
+
+                <button type="submit">Entrar</button>
+
+            </form>
+
+            <p class="link-autenticacao">
+                Não possui conta?
+                <a href="/cadastro">Cadastre-se</a>
+            </p>
+
+        </section>
+
+    </main>
+
+     
 
 </body>
 </html>

@@ -1,220 +1,173 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <title>Painel do gestor</title>
+    <%- include('partials/head', { titulo: 'Painel do gestor' }) %>
 </head>
 <body>
-    <h1>Painel do gestor</h1>
-
-    <% if (erro) { %>
-        <p style="color: red;"><%= erro %></p>
-    <% } %>
-
-    <p><a href="/gestor/ausencias/nova">Cadastrar ausência programada</a></p>
-    <p><a href="/equipamentos">Gerenciar equipamentos</a></p>
-    <p><a href="/gestor/incidentes">Gerenciar incidentes</a></p>
-
-    <% const disponiveis = chamados.filter(chamado =>
-        chamado.status === 'DISPONIVEL' && !chamado.tecnicoId
-    ); %>
-
-    <% const emAtendimento = chamados.filter(chamado =>
-        chamado.status !== 'ENCERRADO' &&
-        !(chamado.status === 'DISPONIVEL' && !chamado.tecnicoId)
-    ); %>
-
-    <% const encerrados = chamados.filter(chamado =>
-        chamado.status === 'ENCERRADO'
-    ); %>
-
-    <% const secoes = [
-        {
-            titulo: 'Chamados disponíveis',
-            chamados: disponiveis,
-            mensagem: 'Nenhum chamado aguardando atribuição.'
-        },
-        {
-            titulo: 'Chamados em atendimento',
-            chamados: emAtendimento,
-            mensagem: 'Nenhum chamado em atendimento.'
-        },
-        {
-            titulo: 'Chamados encerrados',
-            chamados: encerrados,
-            mensagem: 'Nenhum chamado encerrado.'
-        }
-    ]; %>
-
-    <% secoes.forEach(secao => { %>
-
-        <hr>
-
-        <section>
-
-            <h2>
-                <%= secao.titulo %>
-                (<%= secao.chamados.length %>)
-            </h2>
-
-            <% if (secao.chamados.length === 0) { %>
-
-                <p><%= secao.mensagem %></p>
-
-            <% } else { %>
-
-                <table border="1">
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Solicitante</th>
-                            <th>Tipo</th>
-                            <th>Localização</th>
-                            <th>Equipamento</th>
-                            <th>Descrição</th>
-                            <th>Status</th>
-                            <th>Abertura</th>
-                            <th>Responsável</th>
-                            <th>Ações</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-
-                        <% secao.chamados.forEach(chamado => { %>
-
-                            <tr>
-                                <td><%= chamado.id %></td>
-                                <td><%= chamado.solicitante.nomeCompleto %></td>
-                                <td><%= chamado.tipo %></td>
-                                <td><%= chamado.localizacao %></td>
-
-                                <td>
-                                    <% if (chamado.equipamento) { %>
-                                        <%= chamado.equipamento.descricao %> -
-                                        Patrimônio <%= chamado.equipamento.patrimonio %>
-                                    <% } else { %>
-                                        Não informado
-                                    <% } %>
-                                </td>
-
-                                <td>
-                                    <details>
-                                        <summary>Visualizar descrição</summary>
-                                        <p><%= chamado.descricao %></p>
-                                    </details>
-                                </td>
-
-                                <td><%= chamado.status %></td>
-                                <td><%= chamado.criadoEm.toLocaleString('pt-BR') %></td>
-
-                                <td>
-                                    <%= chamado.tecnico ? chamado.tecnico.nomeCompleto : 'Não atribuído' %>
-                                </td>
-
-                                <td>
-
-                                    <% if (chamado.status === 'DISPONIVEL' && !chamado.tecnicoId) { %>
-
-                                        <% if (tecnicos.length > 0) { %>
-
-                                            <form action="/gestor/chamados/<%= chamado.id %>/atribuir" method="POST">
-
-                                                <select name="tecnicoId" required>
-
-                                                    <option value="">Selecione um técnico</option>
-
-                                                    <% tecnicos.forEach(tecnico => { %>
-
-                                                        <option value="<%= tecnico.id %>">
-                                                            <%= tecnico.nomeCompleto %>
-                                                        </option>
-
-                                                    <% }) %>
-
-                                                </select>
-
-                                                <button type="submit">Atribuir</button>
-
-                                            </form>
-
-                                        <% } else { %>
-
-                                            <p>Nenhum técnico cadastrado.</p>
-
-                                        <% } %>
-
-                                    <% } else if (chamado.tecnicoId && chamado.status !== 'ENCERRADO') { %>
-
-                                        <% const outrosTecnicos = tecnicos.filter(
-                                            tecnico => tecnico.id !== chamado.tecnicoId
-                                        ); %>
-
-                                        <% if (outrosTecnicos.length > 0) { %>
-
-                                            <form action="/gestor/chamados/<%= chamado.id %>/transferir" method="POST">
-
-                                                <select name="tecnicoId" required>
-
-                                                    <option value="">Selecione outro técnico</option>
-
-                                                    <% outrosTecnicos.forEach(tecnico => { %>
-
-                                                        <option value="<%= tecnico.id %>">
-                                                            <%= tecnico.nomeCompleto %>
-                                                        </option>
-
-                                                    <% }) %>
-
-                                                </select>
-
-                                                <button type="submit">Transferir</button>
-
-                                            </form>
-
-                                            <br>
-
-                                        <% } %>
-
-                                        <form action="/gestor/chamados/<%= chamado.id %>/devolver" method="POST">
-
-                                            <button type="submit">
-                                                Devolver à lista geral
-                                            </button>
-
-                                        </form>
-
-                                    <% } %>
-
-                                    <p>
-                                        <a href="/chamados/<%= chamado.id %>/vinculos">
-                                            Gerenciar chamado
-                                        </a>
-                                    </p>
-
-                                    <p>
-                                        <a href="/gestor/chamados/<%= chamado.id %>/historico">
-                                            Histórico administrativo
-                                        </a>
-                                    </p>
-
-                                </td>
-                            </tr>
-
-                        <% }) %>
-
-                    </tbody>
-                </table>
-
-            <% } %>
-
-        </section>
-
-    <% }) %>
-
-    <hr>
-
-    <p><a href="/gestor/chamados">Atualizar lista</a></p>
-    <p><a href="/">Voltar ao início</a></p>
+    <%- include('partials/header', { autenticado: true }) %>
+
+    <main class="container">
+        <div class="titulo-pagina">
+            <h1>Painel do gestor</h1>
+        </div>
+
+        <% if (erro) { %>
+            <div class="mensagem mensagem-erro">
+                <%= erro %>
+            </div>
+        <% } %>
+
+        <% const disponiveis = chamados.filter(chamado =>
+            chamado.status === 'DISPONIVEL' && !chamado.tecnicoId
+        ); %>
+
+        <% const emAtendimento = chamados.filter(chamado =>
+            chamado.status !== 'ENCERRADO' &&
+            !(chamado.status === 'DISPONIVEL' && !chamado.tecnicoId)
+        ); %>
+
+        <% const encerrados = chamados.filter(chamado =>
+            chamado.status === 'ENCERRADO'
+        ); %>
+
+        <% const secoes = [
+            {
+                titulo: 'Chamados disponíveis',
+                chamados: disponiveis,
+                mensagem: 'Nenhum chamado aguardando atribuição.'
+            },
+            {
+                titulo: 'Chamados em atendimento',
+                chamados: emAtendimento,
+                mensagem: 'Nenhum chamado em atendimento.'
+            },
+            {
+                titulo: 'Chamados encerrados',
+                chamados: encerrados,
+                mensagem: 'Nenhum chamado encerrado.'
+            }
+        ]; %>
+
+        <% secoes.forEach(secao => { %>
+            <section class="secao-painel">
+                <h2><%= secao.titulo %> (<%= secao.chamados.length %>)</h2>
+
+                <% if (secao.chamados.length === 0) { %>
+                    <div class="cartao estado-vazio">
+                        <p><%= secao.mensagem %></p>
+                    </div>
+                <% } else { %>
+                    <div class="tabela-container">
+                        <table class="tabela-painel">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Solicitante</th>
+                                    <th>Tipo</th>
+                                    <th>Localização</th>
+                                    <th>Equipamento</th>
+                                    <th>Descrição</th>
+                                    <th>Status</th>
+                                    <th>Abertura</th>
+                                    <th>Responsável</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                <% secao.chamados.forEach(chamado => { %>
+                                    <tr>
+                                        <td>#<%= chamado.id %></td>
+                                        <td><%= chamado.solicitante.nomeCompleto %></td>
+                                        <td>
+                                            <%- include('partials/tipoChamado', { tipo: chamado.tipo }) %>
+                                        </td>
+                                        <td><%= chamado.localizacao %></td>
+                                        <td>
+                                            <% if (chamado.equipamento) { %>
+                                                <%= chamado.equipamento.descricao %> -
+                                                Patrimônio <%= chamado.equipamento.patrimonio %>
+                                            <% } else { %>
+                                                Não informado
+                                            <% } %>
+                                        </td>
+                                        <td class="coluna-descricao">
+                                            <details class="descricao-expandivel">
+                                                <summary>Visualizar</summary>
+                                                <p><%= chamado.descricao %></p>
+                                            </details>
+                                        </td>
+                                        <td>
+                                            <%- include('partials/status', { status: chamado.status }) %>
+                                        </td>
+                                        <td><%= chamado.criadoEm.toLocaleString('pt-BR') %></td>
+                                        <td>
+                                            <%= chamado.tecnico
+                                                ? chamado.tecnico.nomeCompleto
+                                                : 'Não atribuído' %>
+                                        </td>
+                                        <td class="coluna-acoes">
+                                            <% if (chamado.status === 'DISPONIVEL' && !chamado.tecnicoId) { %>
+                                                <% if (tecnicos.length > 0) { %>
+                                                    <form action="/gestor/chamados/<%= chamado.id %>/atribuir" method="POST">
+                                                        <select name="tecnicoId" aria-label="Técnico responsável" required>
+                                                            <option value="">Selecione um técnico</option>
+                                                            <% tecnicos.forEach(tecnico => { %>
+                                                                <option value="<%= tecnico.id %>">
+                                                                    <%= tecnico.nomeCompleto %>
+                                                                </option>
+                                                            <% }) %>
+                                                        </select>
+                                                        <button type="submit">Atribuir</button>
+                                                    </form>
+                                                <% } else { %>
+                                                    <p class="texto-secundario">Nenhum técnico cadastrado.</p>
+                                                <% } %>
+                                            <% } else if (chamado.tecnicoId && chamado.status !== 'ENCERRADO') { %>
+                                                <% const outrosTecnicos = tecnicos.filter(
+                                                    tecnico => tecnico.id !== chamado.tecnicoId
+                                                ); %>
+
+                                                <% if (outrosTecnicos.length > 0) { %>
+                                                    <form action="/gestor/chamados/<%= chamado.id %>/transferir" method="POST">
+                                                        <select name="tecnicoId" aria-label="Novo técnico responsável" required>
+                                                            <option value="">Selecione outro técnico</option>
+                                                            <% outrosTecnicos.forEach(tecnico => { %>
+                                                                <option value="<%= tecnico.id %>">
+                                                                    <%= tecnico.nomeCompleto %>
+                                                                </option>
+                                                            <% }) %>
+                                                        </select>
+                                                        <button type="submit">Transferir</button>
+                                                    </form>
+                                                <% } %>
+
+                                                <form action="/gestor/chamados/<%= chamado.id %>/devolver" method="POST">
+                                                    <button type="submit" class="botao-secundario">
+                                                        Devolver à lista geral
+                                                    </button>
+                                                </form>
+                                            <% } %>
+
+                                            <p>
+                                                <a href="/chamados/<%= chamado.id %>/vinculos">
+                                                    Gerenciar chamado
+                                                </a>
+                                            </p>
+                                            <p>
+                                                <a href="/gestor/chamados/<%= chamado.id %>/historico">
+                                                    Histórico administrativo
+                                                </a>
+                                            </p>
+                                        </td>
+                                    </tr>
+                                <% }) %>
+                            </tbody>
+                        </table>
+                    </div>
+                <% } %>
+            </section>
+        <% }) %>
+    </main>
 </body>
 </html>

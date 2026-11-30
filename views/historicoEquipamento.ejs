@@ -1,45 +1,112 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <title>Histórico do Equipamento</title>
+    <%- include('partials/head', { titulo: 'Histórico do equipamento' }) %>
 </head>
 <body>
-    <h1>Histórico do equipamento</h1>
 
-    <p><strong>Patrimônio:</strong> <%= equipamento.patrimonio %></p>
-    <p><strong>Descrição:</strong> <%= equipamento.descricao %></p>
-    <p><strong>Localização:</strong> <%= equipamento.localizacao %></p>
+    <%- include('partials/header', { autenticado: true }) %>
 
-    <h2>Chamados relacionados</h2>
+    <main class="container">
 
-    <% if (equipamento.chamados.length === 0) { %>
-        <p>Nenhum chamado vinculado a este equipamento.</p>
-    <% } else { %>
-        <table border="1">
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Tipo</th>
-                    <th>Descrição</th>
-                    <th>Status</th>
-                    <th>Data de abertura</th>
-                </tr>
-            </thead>
-            <tbody>
-                <% equipamento.chamados.forEach(chamado => { %>
-                    <tr>
-                        <td><a href="/chamados/<%= chamado.id %>/consulta-tecnica">#<%= chamado.id %></a></td>
-                        <td><%= chamado.tipo %></td>
-                        <td><%= chamado.descricao %></td>
-                        <td><%= chamado.status %></td>
-                        <td><%= chamado.criadoEm.toLocaleString('pt-BR') %></td>
-                    </tr>
-                <% }) %>
-            </tbody>
-        </table>
-    <% } %>
+        <h1>Histórico do equipamento</h1>
 
-    <p><a href="/equipamentos">Voltar aos equipamentos</a></p>
+        <section class="cartao secao-conteudo">
+
+            <div class="detalhes-grid">
+
+                <div class="detalhe">
+                    <strong>Patrimônio</strong>
+                    <p><%= equipamento.patrimonio %></p>
+                </div>
+
+                <div class="detalhe">
+                    <strong>Descrição</strong>
+                    <p><%= equipamento.descricao %></p>
+                </div>
+
+                <div class="detalhe">
+                    <strong>Localização</strong>
+                    <p><%= equipamento.localizacao %></p>
+                </div>
+
+            </div>
+
+        </section>
+
+        <h2>Chamados relacionados (<%= equipamento.chamados.length %>)</h2>
+
+        <% if (equipamento.chamados.length === 0) { %>
+
+            <div class="cartao estado-vazio">
+                <p>Nenhum chamado vinculado a este equipamento.</p>
+            </div>
+
+        <% } else { %>
+
+            <div class="tabela-container">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Tipo</th>
+                            <th>Descrição</th>
+                            <th>Status</th>
+                            <th>Data de abertura</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <% equipamento.chamados.forEach(chamado => { %>
+
+                            <tr>
+
+                                <td>
+                                    <a href="/chamados/<%= chamado.id %>/consulta-tecnica">
+                                        #<%= chamado.id %>
+                                    </a>
+                                </td>
+
+                                <td>
+                                    <%- include('partials/tipoChamado', {
+                                        tipo: chamado.tipo
+                                    }) %>
+                                </td>
+
+                                <td class="coluna-descricao">
+                                    <%= chamado.descricao %>
+                                </td>
+
+                                <td>
+                                    <%- include('partials/status', {
+                                        status: chamado.status
+                                    }) %>
+                                </td>
+
+                                <td>
+                                    <%= chamado.criadoEm.toLocaleString('pt-BR') %>
+                                </td>
+
+                            </tr>
+
+                        <% }) %>
+
+                    </tbody>
+                </table>
+
+            </div>
+
+        <% } %>
+
+        <div class="acoes">
+            <a href="/equipamentos">Voltar aos equipamentos</a>
+        </div>
+
+    </main>
+
+     
+
 </body>
 </html>

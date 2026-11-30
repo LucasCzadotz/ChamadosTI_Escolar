@@ -1,0 +1,19 @@
+<header class="cabecalho">
+
+    <div class="cabecalho-conteudo">
+
+        <a href="/" class="marca">Chamados TI</a>
+
+        <% if (typeof autenticado !== 'undefined' && autenticado) { %>
+
+            <form action="/logout" method="POST">
+
+                <button type="submit" class="botao-sair">Sair</button>
+
+            </form>
+
+        <% } %>
+
+    </div>
+
+</header>

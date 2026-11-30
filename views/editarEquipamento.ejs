@@ -1,53 +1,72 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <title>Editar equipamento</title>
+    <%- include('partials/head', { titulo: 'Editar equipamento' }) %>
 </head>
 <body>
 
-    <h1>Editar equipamento</h1>
+    <%- include('partials/header', { autenticado: true }) %>
 
-    <% if (erro) { %>
-        <p style="color: red;"><%= erro %></p>
-    <% } %>
+    <main class="container">
 
-    <p>
-        <strong>Patrimônio:</strong>
-        <%= equipamento.patrimonio %>
-    </p>
+        <h1>Editar equipamento</h1>
 
-    <form action="/equipamentos/<%= equipamento.id %>/editar" method="POST">
+        <section class="cartao formulario">
 
-        <label for="descricao">Descrição:</label>
+            <% if (erro) { %>
+                <div class="mensagem mensagem-erro">
+                    <%= erro %>
+                </div>
+            <% } %>
 
-        <input
-            type="text"
-            id="descricao"
-            name="descricao"
-            value="<%= equipamento.descricao %>"
-            required
-        >
+            <div class="detalhe">
+                <strong>Patrimônio</strong>
+                <p><%= equipamento.patrimonio %></p>
+            </div>
 
-        <br><br>
+            <hr>
 
-        <label for="localizacao">Localização:</label>
+            <form action="/equipamentos/<%= equipamento.id %>/editar" method="POST">
 
-        <input
-            type="text"
-            id="localizacao"
-            name="localizacao"
-            value="<%= equipamento.localizacao %>"
-            required
-        >
+                <div class="campo">
+                    <label for="descricao">Descrição</label>
+                    <input
+                        type="text"
+                        id="descricao"
+                        name="descricao"
+                        value="<%= equipamento.descricao %>"
+                        required
+                    >
+                </div>
 
-        <br><br>
+                <div class="campo">
+                    <label for="localizacao">Localização</label>
+                    <input
+                        type="text"
+                        id="localizacao"
+                        name="localizacao"
+                        value="<%= equipamento.localizacao %>"
+                        required
+                    >
+                </div>
 
-        <button type="submit">Salvar alterações</button>
+                <div class="acoes">
 
-    </form>
+                    <button type="submit">Salvar alterações</button>
 
-    <p><a href="/equipamentos">Cancelar e voltar</a></p>
+                    <a href="/equipamentos" class="botao botao-secundario">
+                        Cancelar
+                    </a>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </main>
+
+     
 
 </body>
 </html>

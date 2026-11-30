@@ -1,104 +1,118 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gerenciamento de usuários</title>
+    <%- include('partials/head', { titulo: 'Usuários' }) %>
 </head>
 <body>
 
-    <h1>Gerenciamento de usuários</h1>
+    <%- include('partials/header', { autenticado: true }) %>
 
-    <% if (erro) { %>
-        <p style="color: red;"><%= erro %></p>
-    <% } %>
+    <main class="container">
 
-    <% if (sucesso) { %>
-        <p style="color: green;">Técnico cadastrado com sucesso.</p>
-    <% } %>
+        <h1>Gerenciamento de usuários</h1>
 
-    <h2>Cadastrar técnico</h2>
+        <% if (erro) { %>
+            <div class="mensagem mensagem-erro">
+                <%= erro %>
+            </div>
+        <% } %>
 
-    <form action="/gestor/usuarios/tecnicos" method="POST">
+        <% if (sucesso) { %>
+            <div class="mensagem mensagem-sucesso">
+                Técnico cadastrado com sucesso.
+            </div>
+        <% } %>
 
-        <p>
-            <label for="nomeCompleto">Nome completo:</label>
-            <input
-                type="text"
-                id="nomeCompleto"
-                name="nomeCompleto"
-                required
-            >
-        </p>
+        <section class="cartao secao-formulario">
 
-        <p>
-            <label for="email">E-mail:</label>
-            <input
-                type="email"
-                id="email"
-                name="email"
-                required
-            >
-        </p>
+            <h2>Cadastrar técnico</h2>
 
-        <p>
-            <label for="senha">Senha:</label>
-            <input
-                type="password"
-                id="senha"
-                name="senha"
-                minlength="8"
-                required
-            >
-        </p>
+            <form action="/gestor/usuarios/tecnicos" method="POST">
 
-        <p>A senha deve possuir pelo menos 8 caracteres.</p>
+                <div class="campo">
+                    <label for="nomeCompleto">Nome completo</label>
+                    <input type="text" id="nomeCompleto" name="nomeCompleto" required>
+                </div>
 
-        <button type="submit">Cadastrar técnico</button>
+                <div class="campo">
+                    <label for="email">E-mail</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
 
-    </form>
+                <div class="campo">
+                    <label for="senha">Senha</label>
+                    <input type="password" id="senha" name="senha" minlength="8" required>
+                </div>
 
-    <hr>
+                <p class="texto-secundario">
+                    A senha deve possuir pelo menos 8 caracteres.
+                </p>
 
-    <h2>Usuários cadastrados</h2>
+                <button type="submit">Cadastrar técnico</button>
 
-    <p>Total de usuários: <%= usuarios.length %></p>
+            </form>
 
-    <% if (usuarios.length === 0) { %>
+        </section>
 
-        <p>Nenhum usuário cadastrado.</p>
+        <section class="secao-conteudo">
 
-    <% } else { %>
+            <h2>Usuários cadastrados (<%= usuarios.length %>)</h2>
 
-        <table border="1">
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Nome completo</th>
-                    <th>E-mail</th>
-                    <th>Perfil</th>
-                </tr>
-            </thead>
+            <% if (usuarios.length === 0) { %>
 
-            <tbody>
+                <div class="cartao estado-vazio">
+                    <p>Nenhum usuário cadastrado.</p>
+                </div>
 
-                <% usuarios.forEach(usuario => { %>
+            <% } else { %>
 
-                    <tr>
-                        <td><%= usuario.id %></td>
-                        <td><%= usuario.nomeCompleto %></td>
-                        <td><%= usuario.email %></td>
-                        <td><%= usuario.role %></td>
-                    </tr>
+                <div class="tabela-container">
 
-                <% }) %>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nome completo</th>
+                                <th>E-mail</th>
+                                <th>Perfil</th>
+                            </tr>
+                        </thead>
 
-            </tbody>
-        </table>
+                        <tbody>
 
-    <% } %>
+                            <% usuarios.forEach(usuario => { %>
 
-    <p><a href="/">Voltar ao início</a></p>
+                                <tr>
+                                    <td><%= usuario.id %></td>
+                                    <td><%= usuario.nomeCompleto %></td>
+                                    <td><%= usuario.email %></td>
+                                    <td>
+                                        <%= {
+                                            SOLICITANTE: 'Solicitante',
+                                            TECNICO: 'Técnico',
+                                            GESTOR: 'Gestor'
+                                        }[usuario.role] || usuario.role %>
+                                    </td>
+                                </tr>
+
+                            <% }) %>
+
+                        </tbody>
+                    </table>
+
+                </div>
+
+            <% } %>
+
+        </section>
+
+        <div class="acoes">
+            <a href="/">Voltar ao início</a>
+        </div>
+
+    </main>
+
+     
 
 </body>
 </html>

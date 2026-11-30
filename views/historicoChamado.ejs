@@ -1,140 +1,332 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <title>Histórico administrativo</title>
+    <%- include('partials/head', { titulo: 'Histórico administrativo' }) %>
 </head>
 <body>
 
-    <h1>Histórico administrativo do chamado #<%= chamado.id %></h1>
+    <%- include('partials/header', { autenticado: true }) %>
 
-    <p><strong>Solicitante:</strong> <%= chamado.solicitante.nomeCompleto %></p>
-    <p><strong>Tipo:</strong> <%= chamado.tipo %></p>
-    <p><strong>Localização:</strong> <%= chamado.localizacao %></p>
-    <p><strong>Descrição:</strong> <%= chamado.descricao %></p>
-    <p><strong>Status atual:</strong> <%= chamado.status %></p>
-    <p><strong>Abertura:</strong> <%= chamado.criadoEm.toLocaleString('pt-BR') %></p>
+    <main class="container">
 
-    <p>
-        <strong>Responsável atual:</strong>
-        <%= chamado.tecnico ? chamado.tecnico.nomeCompleto : 'Não atribuído' %>
-    </p>
+        <div class="titulo-pagina">
 
-    <hr>
+            <h1>Histórico administrativo do chamado #<%= chamado.id %></h1>
 
-    <h2>Alterações administrativas</h2>
+            <%- include('partials/status', {
+                status: chamado.status
+            }) %>
 
-    <% if (chamado.alteracoes.length === 0) { %>
+        </div>
 
-        <p>Nenhuma alteração administrativa registrada.</p>
+        <section class="cartao secao-conteudo">
 
-    <% } else { %>
+            <h2>Informações do chamado</h2>
 
-        <table border="1">
-            <thead>
-                <tr>
-                    <th>Data</th>
-                    <th>Autor</th>
-                    <th>Perfil</th>
-                    <th>Alteração</th>
-                    <th>Estado anterior</th>
-                    <th>Novo estado</th>
-                    <th>Responsável anterior (ID)</th>
-                    <th>Novo responsável (ID)</th>
-                    <th>Observação</th>
-                </tr>
-            </thead>
+            <div class="detalhes-grid">
 
-            <tbody>
+                <div class="detalhe">
 
-                <% chamado.alteracoes.forEach(alteracao => { %>
+                    <strong>Solicitante</strong>
 
-                    <tr>
-                        <td><%= alteracao.criadoEm.toLocaleString('pt-BR') %></td>
-                        <td><%= alteracao.autor.nomeCompleto %></td>
-                        <td><%= alteracao.autor.role %></td>
-                        <td><%= alteracao.tipo %></td>
-                        <td><%= alteracao.estadoAnterior || '-' %></td>
-                        <td><%= alteracao.estadoNovo || '-' %></td>
-                        <td><%= alteracao.responsavelAnteriorId ?? '-' %></td>
-                        <td><%= alteracao.responsavelNovoId ?? '-' %></td>
-                        <td><%= alteracao.observacao || '-' %></td>
-                    </tr>
+                    <p><%= chamado.solicitante.nomeCompleto %></p>
 
-                <% }) %>
+                </div>
 
-            </tbody>
-        </table>
+                <div class="detalhe">
 
-    <% } %>
+                    <strong>Tipo</strong>
 
-    <hr>
+                    <p>
+                        <%- include('partials/tipoChamado', {
+                            tipo: chamado.tipo
+                        }) %>
+                    </p>
 
-    <h2>Intervenções técnicas</h2>
+                </div>
 
-    <% if (chamado.intervencoes.length === 0) { %>
+                <div class="detalhe">
 
-        <p>Nenhuma intervenção registrada.</p>
+                    <strong>Localização</strong>
 
-    <% } else { %>
+                    <p><%= chamado.localizacao %></p>
 
-        <table border="1">
-            <thead>
-                <tr>
-                    <th>Data</th>
-                    <th>Técnico</th>
-                    <th>Descrição</th>
-                </tr>
-            </thead>
+                </div>
 
-            <tbody>
+                <div class="detalhe">
 
-                <% chamado.intervencoes.forEach(intervencao => { %>
+                    <strong>Responsável atual</strong>
 
-                    <tr>
-                        <td><%= intervencao.criadoEm.toLocaleString('pt-BR') %></td>
-                        <td><%= intervencao.tecnico.nomeCompleto %></td>
-                        <td><%= intervencao.descricao %></td>
-                    </tr>
+                    <p>
+                        <%= chamado.tecnico
+                            ? chamado.tecnico.nomeCompleto
+                            : 'Não atribuído' %>
+                    </p>
 
-                <% }) %>
+                </div>
 
-            </tbody>
-        </table>
+                <div class="detalhe">
 
-    <% } %>
+                    <strong>Data de abertura</strong>
 
-    <% if (chamado.status === 'ENCERRADO') { %>
+                    <p>
+                        <%= chamado.criadoEm.toLocaleString('pt-BR') %>
+                    </p>
 
-        <hr>
+                </div>
 
-        <h2>Conclusão do atendimento</h2>
+            </div>
 
-        <p>
-            <strong>Observação final:</strong>
-            <%= chamado.observacaoFinal %>
-        </p>
+            <hr>
 
-        <% if (chamado.encerradoEm) { %>
+            <h3>Descrição do problema</h3>
 
-            <p>
-                <strong>Encerramento:</strong>
-                <%= chamado.encerradoEm.toLocaleString('pt-BR') %>
-            </p>
+            <p class="texto-descricao"><%= chamado.descricao %></p>
+
+        </section>
+
+        <% const nomesPerfis = {
+            SOLICITANTE: 'Solicitante',
+            TECNICO: 'Técnico',
+            GESTOR: 'Gestor'
+        }; %>
+
+        <% const nomesAlteracoes = {
+            AUTOATRIBUICAO: 'Autoatribuição',
+            ATRIBUICAO: 'Atribuição',
+            TRANSFERENCIA: 'Transferência',
+            DEVOLUCAO: 'Devolução',
+            MUDANCA_ESTADO: 'Mudança de estado',
+            ENCERRAMENTO: 'Encerramento',
+            CORRECAO_CLASSIFICACAO: 'Correção de classificação',
+            VINCULO_EQUIPAMENTO: 'Vínculo de equipamento',
+            DESVINCULO_EQUIPAMENTO: 'Desvínculo de equipamento',
+            CORRECAO_EQUIPAMENTO: 'Correção de equipamento',
+            VINCULO_RECORRENCIA: 'Vínculo de recorrência',
+            DESVINCULO_RECORRENCIA: 'Desvínculo de recorrência',
+            VINCULO_INCIDENTE: 'Vínculo de incidente',
+            DESVINCULO_INCIDENTE: 'Desvínculo de incidente'
+        }; %>
+
+        <section class="secao-conteudo">
+
+            <h2>Alterações administrativas</h2>
+
+            <% if (chamado.alteracoes.length === 0) { %>
+
+                <div class="cartao estado-vazio">
+
+                    <p>Nenhuma alteração administrativa registrada.</p>
+
+                </div>
+
+            <% } else { %>
+
+                <div class="tabela-container">
+
+                    <table class="tabela-painel">
+
+                        <thead>
+
+                            <tr>
+                                <th>Data</th>
+                                <th>Autor</th>
+                                <th>Perfil</th>
+                                <th>Alteração</th>
+                                <th>Estado anterior</th>
+                                <th>Novo estado</th>
+                                <th>Responsável anterior (ID)</th>
+                                <th>Novo responsável (ID)</th>
+                                <th>Observação</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <% chamado.alteracoes.forEach(alteracao => { %>
+
+                                <tr>
+
+                                    <td>
+                                        <%= alteracao.criadoEm.toLocaleString('pt-BR') %>
+                                    </td>
+
+                                    <td>
+                                        <%= alteracao.autor.nomeCompleto %>
+                                    </td>
+
+                                    <td>
+                                        <%= nomesPerfis[alteracao.autor.role] || alteracao.autor.role %>
+                                    </td>
+
+                                    <td>
+                                        <%= nomesAlteracoes[alteracao.tipo] || alteracao.tipo %>
+                                    </td>
+
+                                    <td>
+
+                                        <% if (alteracao.estadoAnterior) { %>
+
+                                            <%- include('partials/status', {
+                                                status: alteracao.estadoAnterior
+                                            }) %>
+
+                                        <% } else { %>
+
+                                            -
+
+                                        <% } %>
+
+                                    </td>
+
+                                    <td>
+
+                                        <% if (alteracao.estadoNovo) { %>
+
+                                            <%- include('partials/status', {
+                                                status: alteracao.estadoNovo
+                                            }) %>
+
+                                        <% } else { %>
+
+                                            -
+
+                                        <% } %>
+
+                                    </td>
+
+                                    <td>
+                                        <%= alteracao.responsavelAnteriorId ?? '-' %>
+                                    </td>
+
+                                    <td>
+                                        <%= alteracao.responsavelNovoId ?? '-' %>
+                                    </td>
+
+                                    <td class="coluna-descricao">
+                                        <%= alteracao.observacao || '-' %>
+                                    </td>
+
+                                </tr>
+
+                            <% }) %>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            <% } %>
+
+        </section>
+
+        <section class="secao-conteudo">
+
+            <h2>Intervenções técnicas</h2>
+
+            <% if (chamado.intervencoes.length === 0) { %>
+
+                <div class="cartao estado-vazio">
+
+                    <p>Nenhuma intervenção registrada.</p>
+
+                </div>
+
+            <% } else { %>
+
+                <div class="tabela-container">
+
+                    <table class="tabela-painel">
+
+                        <thead>
+
+                            <tr>
+                                <th>Data</th>
+                                <th>Técnico</th>
+                                <th>Descrição</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <% chamado.intervencoes.forEach(intervencao => { %>
+
+                                <tr>
+
+                                    <td>
+                                        <%= intervencao.criadoEm.toLocaleString('pt-BR') %>
+                                    </td>
+
+                                    <td>
+                                        <%= intervencao.tecnico.nomeCompleto %>
+                                    </td>
+
+                                    <td class="texto-descricao">
+                                        <%= intervencao.descricao %>
+                                    </td>
+
+                                </tr>
+
+                            <% }) %>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            <% } %>
+
+        </section>
+
+        <% if (chamado.status === 'ENCERRADO') { %>
+
+            <section class="cartao secao-conteudo">
+
+                <h2>Conclusão do atendimento</h2>
+
+                <h3>Observação final</h3>
+
+                <p class="texto-descricao"><%= chamado.observacaoFinal %></p>
+
+                <% if (chamado.encerradoEm) { %>
+
+                    <hr>
+
+                    <div class="detalhe">
+
+                        <strong>Data de encerramento</strong>
+
+                        <p>
+                            <%= chamado.encerradoEm.toLocaleString('pt-BR') %>
+                        </p>
+
+                    </div>
+
+                <% } %>
+
+            </section>
 
         <% } %>
 
-    <% } %>
+        <div class="acoes">
 
-    <hr>
+            <a href="/gestor/chamados">
+                Voltar ao painel do gestor
+            </a>
 
-    <p>
-        <a href="/chamados/<%= chamado.id %>/vinculos">
-            Gerenciar chamado
-        </a>
-    </p>
+            <a href="/chamados/<%= chamado.id %>/vinculos" class="botao botao-secundario">
+                Gerenciar chamado
+            </a>
 
-    <p><a href="/gestor/chamados">Voltar ao painel do gestor</a></p>
+        </div>
+
+    </main>
+
+     
 
 </body>
 </html>

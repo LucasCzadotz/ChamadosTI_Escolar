@@ -1,92 +1,130 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Abrir Chamado - Chamados TI</title>
+    <%- include('partials/head', { titulo: 'Abrir chamado' }) %>
 </head>
 <body>
 
-    <h1>Abrir Chamado</h1>
+    <%- include('partials/header', { autenticado: true }) %>
 
-    <% if (erro) { %>
-        <p style="color: red;"><%= erro %></p>
-    <% } %>
+    <main class="container">
 
-    <form action="/chamados" method="POST">
+        <h1>Abrir chamado</h1>
 
-        <label for="tipo">Tipo de chamado:</label>
+        <section class="cartao formulario">
 
-        <select name="tipo" id="tipo" required>
-            <option value="">Selecione</option>
+            <% if (erro) { %>
+                <div class="mensagem mensagem-erro">
+                    <%= erro %>
+                </div>
+            <% } %>
 
-            <option value="PROBLEMA_TECNICO"
-                <%= dados.tipo === 'PROBLEMA_TECNICO' ? 'selected' : '' %>>
-                Problema técnico
-            </option>
+            <form action="/chamados" method="POST">
 
-            <option value="PEDIDO_ORIENTACAO"
-                <%= dados.tipo === 'PEDIDO_ORIENTACAO' ? 'selected' : '' %>>
-                Pedido de orientação
-            </option>
+                <div class="campo">
 
-            <option value="PROBLEMA_COLETIVO"
-                <%= dados.tipo === 'PROBLEMA_COLETIVO' ? 'selected' : '' %>>
-                Problema coletivo
-            </option>
+                    <label for="tipo">Tipo de chamado</label>
 
-            <option value="NAO_SEI_AO_CERTO"
-                <%= dados.tipo === 'NAO_SEI_AO_CERTO' ? 'selected' : '' %>>
-                Não sei ao certo
-            </option>
-        </select>
+                    <select name="tipo" id="tipo" required>
 
-        <label for="equipamentoId">Equipamento (opcional):</label>
+                        <option value="">Selecione</option>
 
-        <select name="equipamentoId" id="equipamentoId">
+                        <option value="PROBLEMA_TECNICO"
+                            <%= dados.tipo === 'PROBLEMA_TECNICO' ? 'selected' : '' %>>
+                            Problema técnico
+                        </option>
 
-            <option value="">Nenhum equipamento / Não sei informar</option>
+                        <option value="PEDIDO_ORIENTACAO"
+                            <%= dados.tipo === 'PEDIDO_ORIENTACAO' ? 'selected' : '' %>>
+                            Pedido de orientação
+                        </option>
 
-            <% equipamentos.forEach(equipamento => { %>
+                        <option value="PROBLEMA_COLETIVO"
+                            <%= dados.tipo === 'PROBLEMA_COLETIVO' ? 'selected' : '' %>>
+                            Problema coletivo
+                        </option>
 
-                <option
-                    value="<%= equipamento.id %>"
-                    data-localizacao="<%= equipamento.localizacao %>"
-                    <%= Number(dados.equipamentoId) === equipamento.id ? 'selected' : '' %>
-                >
-                    <%= equipamento.descricao %> -
-                    Patrimônio <%= equipamento.patrimonio %>
-                </option>
+                        <option value="NAO_SEI_AO_CERTO"
+                            <%= dados.tipo === 'NAO_SEI_AO_CERTO' ? 'selected' : '' %>>
+                            Não sei ao certo
+                        </option>
 
-            <% }) %>
+                    </select>
 
-        </select>
+                </div>
 
-        <label for="localizacao">Localização:</label>
+                <div class="campo">
 
-        <input
-            type="text"
-            name="localizacao"
-            id="localizacao"
-            placeholder="Ex.: Laboratório 2"
-            value="<%= dados.localizacao || '' %>"
-            required
-        >
+                    <label for="equipamentoId">Equipamento (opcional)</label>
 
-        <label for="descricao">Descrição do problema:</label>
+                    <select name="equipamentoId" id="equipamentoId">
 
-        <textarea
-            name="descricao"
-            id="descricao"
-            rows="5"
-            required
-        ><%= dados.descricao || '' %></textarea>
+                        <option value="">
+                            Nenhum equipamento / Não sei informar
+                        </option>
 
-        <button type="submit">Abrir chamado</button>
+                        <% equipamentos.forEach(equipamento => { %>
 
-    </form>
+                            <option
+                                value="<%= equipamento.id %>"
+                                data-localizacao="<%= equipamento.localizacao %>"
+                                <%= Number(dados.equipamentoId) === equipamento.id ? 'selected' : '' %>
+                            >
+                                <%= equipamento.descricao %> -
+                                Patrimônio <%= equipamento.patrimonio %>
+                            </option>
 
-    <a href="/">Voltar</a>
+                        <% }) %>
+
+                    </select>
+
+                </div>
+
+                <div class="campo">
+
+                    <label for="localizacao">Localização</label>
+
+                    <input
+                        type="text"
+                        name="localizacao"
+                        id="localizacao"
+                        placeholder="Ex.: Laboratório 2"
+                        value="<%= dados.localizacao || '' %>"
+                        required
+                    >
+
+                </div>
+
+                <div class="campo">
+
+                    <label for="descricao">Descrição do problema</label>
+
+                    <textarea
+                        name="descricao"
+                        id="descricao"
+                        rows="5"
+                        required
+                    ><%= dados.descricao || '' %></textarea>
+
+                </div>
+
+                <div class="acoes">
+
+                    <button type="submit">Abrir chamado</button>
+
+                    <a href="/" class="botao botao-secundario">
+                        Cancelar
+                    </a>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </main>
+
+     
 
     <script>
         const equipamento = document.getElementById('equipamentoId');

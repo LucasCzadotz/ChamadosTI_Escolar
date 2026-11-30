@@ -1,34 +1,63 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <title>Cadastrar Ausência</title>
+    <%- include('partials/head', { titulo: 'Ausência programada' }) %>
 </head>
 <body>
-    <h1>Cadastrar ausência programada</h1>
 
-    <% if (erro) { %>
-        <p style="color: red;"><%= erro %></p>
-    <% } %>
+    <%- include('partials/header', { autenticado: true }) %>
 
-    <% if (sucesso) { %>
-        <p style="color: green;"><%= sucesso %></p>
-    <% } %>
+    <main class="container">
 
-    <form action="/gestor/ausencias" method="POST">
-        <label for="inicio">Início:</label>
-        <input type="datetime-local" id="inicio" name="inicio" required>
+        <h1>Ausência programada</h1>
 
-        <br><br>
+        <section class="cartao formulario">
 
-        <label for="fim">Fim:</label>
-        <input type="datetime-local" id="fim" name="fim" required>
+            <p class="subtitulo">
+                Informe o período em que estará indisponível para distribuir chamados.
+            </p>
 
-        <br><br>
+            <% if (erro) { %>
+                <div class="mensagem mensagem-erro">
+                    <%= erro %>
+                </div>
+            <% } %>
 
-        <button type="submit">Cadastrar ausência</button>
-    </form>
+            <% if (sucesso) { %>
+                <div class="mensagem mensagem-sucesso">
+                    <%= sucesso %>
+                </div>
+            <% } %>
 
-    <p><a href="/">Voltar ao início</a></p>
+            <form action="/gestor/ausencias" method="POST">
+
+                <div class="campo">
+                    <label for="inicio">Início da ausência</label>
+                    <input type="datetime-local" id="inicio" name="inicio" required>
+                </div>
+
+                <div class="campo">
+                    <label for="fim">Fim da ausência</label>
+                    <input type="datetime-local" id="fim" name="fim" required>
+                </div>
+
+                <div class="acoes">
+
+                    <button type="submit">Cadastrar ausência</button>
+
+                    <a href="/" class="botao botao-secundario">
+                        Voltar
+                    </a>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </main>
+
+     
+
 </body>
 </html>
