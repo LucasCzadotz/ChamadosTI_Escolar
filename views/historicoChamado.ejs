@@ -4,85 +4,44 @@
     <%- include('partials/head', { titulo: 'Histórico administrativo' }) %>
 </head>
 <body>
-
     <%- include('partials/header', { autenticado: true }) %>
 
     <main class="container">
-
         <div class="titulo-pagina">
-
-            <h1>Histórico administrativo do chamado #<%= chamado.id %></h1>
-
-            <%- include('partials/status', {
-                status: chamado.status
-            }) %>
-
+            <h1>Histórico do chamado #<%= chamado.id %></h1>
+            <%- include('partials/status', { status: chamado.status }) %>
         </div>
 
         <section class="cartao secao-conteudo">
-
             <h2>Informações do chamado</h2>
 
             <div class="detalhes-grid">
-
                 <div class="detalhe">
-
                     <strong>Solicitante</strong>
-
                     <p><%= chamado.solicitante.nomeCompleto %></p>
-
                 </div>
-
                 <div class="detalhe">
-
                     <strong>Tipo</strong>
-
-                    <p>
-                        <%- include('partials/tipoChamado', {
-                            tipo: chamado.tipo
-                        }) %>
-                    </p>
-
+                    <p><%- include('partials/tipoChamado', { tipo: chamado.tipo }) %></p>
                 </div>
-
                 <div class="detalhe">
-
                     <strong>Localização</strong>
-
                     <p><%= chamado.localizacao %></p>
-
                 </div>
-
                 <div class="detalhe">
-
                     <strong>Responsável atual</strong>
-
-                    <p>
-                        <%= chamado.tecnico
-                            ? chamado.tecnico.nomeCompleto
-                            : 'Não atribuído' %>
-                    </p>
-
+                    <p><%= chamado.tecnico ? chamado.tecnico.nomeCompleto : 'Não atribuído' %></p>
                 </div>
-
                 <div class="detalhe">
-
                     <strong>Data de abertura</strong>
-
-                    <p>
-                        <%= chamado.criadoEm.toLocaleString('pt-BR') %>
-                    </p>
-
+                    <p><%= chamado.criadoEm.toLocaleString('pt-BR') %></p>
                 </div>
-
             </div>
 
             <hr>
 
-            <h3>Descrição do problema</h3>
-
+            <h3>Descrição do chamado</h3>
             <p class="texto-descricao"><%= chamado.descricao %></p>
-
         </section>
 
         <% const nomesPerfis = {
@@ -92,7 +51,7 @@
         }; %>
 
         <% const nomesAlteracoes = {
-            AUTOATRIBUICAO: 'Autoatribuição',
+            AUTOATRIBUICAO: 'Chamado assumido',
             ATRIBUICAO: 'Atribuição',
             TRANSFERENCIA: 'Transferência',
             DEVOLUCAO: 'Devolução',
@@ -100,233 +59,136 @@
             ENCERRAMENTO: 'Encerramento',
             CORRECAO_CLASSIFICACAO: 'Correção de classificação',
             VINCULO_EQUIPAMENTO: 'Vínculo de equipamento',
-            DESVINCULO_EQUIPAMENTO: 'Desvínculo de equipamento',
+            DESVINCULO_EQUIPAMENTO: 'Remoção de equipamento',
             CORRECAO_EQUIPAMENTO: 'Correção de equipamento',
             VINCULO_RECORRENCIA: 'Vínculo de recorrência',
-            DESVINCULO_RECORRENCIA: 'Desvínculo de recorrência',
+            DESVINCULO_RECORRENCIA: 'Remoção de recorrência',
             VINCULO_INCIDENTE: 'Vínculo de incidente',
-            DESVINCULO_INCIDENTE: 'Desvínculo de incidente'
+            DESVINCULO_INCIDENTE: 'Remoção de vínculo com incidente'
         }; %>
 
         <section class="secao-conteudo">
-
             <h2>Alterações administrativas</h2>
 
             <% if (chamado.alteracoes.length === 0) { %>
-
                 <div class="cartao estado-vazio">
-
                     <p>Nenhuma alteração administrativa registrada.</p>
-
                 </div>
-
             <% } else { %>
-
                 <div class="tabela-container">
-
-                    <table class="tabela-painel">
-
+                    <table class="tabela-historico">
                         <thead>
-
                             <tr>
-                                <th>Data</th>
+                                <th>Data e hora</th>
                                 <th>Autor</th>
-                                <th>Perfil</th>
                                 <th>Alteração</th>
-                                <th>Estado anterior</th>
-                                <th>Novo estado</th>
-                                <th>Responsável anterior (ID)</th>
-                                <th>Novo responsável (ID)</th>
-                                <th>Observação</th>
+                                <th>Detalhes</th>
                             </tr>
-
                         </thead>
-
                         <tbody>
-
                             <% chamado.alteracoes.forEach(alteracao => { %>
-
                                 <tr>
-
-                                    <td>
-                                        <%= alteracao.criadoEm.toLocaleString('pt-BR') %>
+                                    <td class="historico-data">
+                                        <%= alteracao.criadoEm.toLocaleDateString('pt-BR') %>
+                                        <span class="texto-secundario">
+                                            <%= alteracao.criadoEm.toLocaleTimeString('pt-BR') %>
+                                        </span>
                                     </td>
-
                                     <td>
                                         <%= alteracao.autor.nomeCompleto %>
+                                        <span class="historico-perfil texto-secundario">
+                                            <%= nomesPerfis[alteracao.autor.role] || alteracao.autor.role %>
+                                        </span>
                                     </td>
-
-                                    <td>
-                                        <%= nomesPerfis[alteracao.autor.role] || alteracao.autor.role %>
-                                    </td>
-
                                     <td>
                                         <%= nomesAlteracoes[alteracao.tipo] || alteracao.tipo %>
                                     </td>
-
-                                    <td>
-
-                                        <% if (alteracao.estadoAnterior) { %>
-
-                                            <%- include('partials/status', {
-                                                status: alteracao.estadoAnterior
-                                            }) %>
-
-                                        <% } else { %>
-
-                                            -
-
+                                    <td class="historico-detalhes">
+                                        <% if (alteracao.estadoAnterior || alteracao.estadoNovo) { %>
+                                            <div class="historico-estados">
+                                                <% if (alteracao.estadoAnterior) { %>
+                                                    <%- include('partials/status', { status: alteracao.estadoAnterior }) %>
+                                                <% } %>
+                                                <% if (alteracao.estadoAnterior && alteracao.estadoNovo) { %>
+                                                    <span>→</span>
+                                                <% } %>
+                                                <% if (alteracao.estadoNovo) { %>
+                                                    <%- include('partials/status', { status: alteracao.estadoNovo }) %>
+                                                <% } %>
+                                            </div>
                                         <% } %>
 
-                                    </td>
-
-                                    <td>
-
-                                        <% if (alteracao.estadoNovo) { %>
-
-                                            <%- include('partials/status', {
-                                                status: alteracao.estadoNovo
-                                            }) %>
-
-                                        <% } else { %>
-
-                                            -
-
+                                        <% if (alteracao.responsavelAnteriorId != null || alteracao.responsavelNovoId != null) { %>
+                                            <p class="texto-secundario">
+                                                Responsável:
+                                                <%= alteracao.responsavelAnteriorId != null ? 'ID ' + alteracao.responsavelAnteriorId : 'Não atribuído' %>
+                                                →
+                                                <%= alteracao.responsavelNovoId != null ? 'ID ' + alteracao.responsavelNovoId : 'Não atribuído' %>
+                                            </p>
                                         <% } %>
 
-                                    </td>
+                                        <% if (alteracao.observacao) { %>
+                                            <p class="texto-descricao"><%= alteracao.observacao %></p>
+                                        <% } %>
 
-                                    <td>
-                                        <%= alteracao.responsavelAnteriorId ?? '-' %>
+                                        <% if (!alteracao.estadoAnterior && !alteracao.estadoNovo &&
+                                            alteracao.responsavelAnteriorId == null &&
+                                            alteracao.responsavelNovoId == null &&
+                                            !alteracao.observacao) { %>
+                                            <span class="texto-secundario">Sem detalhes adicionais.</span>
+                                        <% } %>
                                     </td>
-
-                                    <td>
-                                        <%= alteracao.responsavelNovoId ?? '-' %>
-                                    </td>
-
-                                    <td class="coluna-descricao">
-                                        <%= alteracao.observacao || '-' %>
-                                    </td>
-
                                 </tr>
-
                             <% }) %>
-
                         </tbody>
-
                     </table>
-
                 </div>
-
             <% } %>
-
         </section>
 
         <section class="secao-conteudo">
-
             <h2>Intervenções técnicas</h2>
 
             <% if (chamado.intervencoes.length === 0) { %>
-
                 <div class="cartao estado-vazio">
-
                     <p>Nenhuma intervenção registrada.</p>
-
                 </div>
-
             <% } else { %>
-
-                <div class="tabela-container">
-
-                    <table class="tabela-painel">
-
-                        <thead>
-
-                            <tr>
-                                <th>Data</th>
-                                <th>Técnico</th>
-                                <th>Descrição</th>
-                            </tr>
-
-                        </thead>
-
-                        <tbody>
-
-                            <% chamado.intervencoes.forEach(intervencao => { %>
-
-                                <tr>
-
-                                    <td>
-                                        <%= intervencao.criadoEm.toLocaleString('pt-BR') %>
-                                    </td>
-
-                                    <td>
-                                        <%= intervencao.tecnico.nomeCompleto %>
-                                    </td>
-
-                                    <td class="texto-descricao">
-                                        <%= intervencao.descricao %>
-                                    </td>
-
-                                </tr>
-
-                            <% }) %>
-
-                        </tbody>
-
-                    </table>
-
+                <div class="cartao">
+                    <% chamado.intervencoes.forEach(intervencao => { %>
+                        <div class="intervencao">
+                            <strong><%= intervencao.tecnico.nomeCompleto %></strong>
+                            <p class="texto-secundario">
+                                <%= intervencao.criadoEm.toLocaleString('pt-BR') %>
+                            </p>
+                            <p class="texto-descricao"><%= intervencao.descricao %></p>
+                        </div>
+                    <% }) %>
                 </div>
-
             <% } %>
-
         </section>
 
         <% if (chamado.status === 'ENCERRADO') { %>
-
             <section class="cartao secao-conteudo">
-
                 <h2>Conclusão do atendimento</h2>
-
-                <h3>Observação final</h3>
-
                 <p class="texto-descricao"><%= chamado.observacaoFinal %></p>
 
                 <% if (chamado.encerradoEm) { %>
-
                     <hr>
-
                     <div class="detalhe">
-
                         <strong>Data de encerramento</strong>
-
-                        <p>
-                            <%= chamado.encerradoEm.toLocaleString('pt-BR') %>
-                        </p>
-
+                        <p><%= chamado.encerradoEm.toLocaleString('pt-BR') %></p>
                     </div>
-
                 <% } %>
-
             </section>
-
         <% } %>
 
         <div class="acoes">
-
-            <a href="/gestor/chamados">
-                Voltar ao painel do gestor
-            </a>
-
+            <a href="/gestor/chamados">Voltar aos chamados</a>
             <a href="/chamados/<%= chamado.id %>/vinculos" class="botao botao-secundario">
                 Gerenciar chamado
             </a>
-
         </div>
-
     </main>
-
-     
-
 </body>
 </html>

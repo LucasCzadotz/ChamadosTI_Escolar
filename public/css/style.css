@@ -715,3 +715,67 @@ td.texto-descricao {
         min-width: 0;
     }
 }
+.tabela-historico {
+    min-width: 720px;
+    font-size: 14px;
+}
+
+.tabela-historico td {
+    vertical-align: top;
+}
+
+.tabela-historico th,
+.tabela-historico td {
+    padding: 14px 16px;
+}
+
+.historico-data {
+    width: 120px;
+    white-space: nowrap;
+}
+
+.historico-data span,
+.historico-perfil {
+    display: block;
+    margin-top: 4px;
+}
+
+.historico-detalhes {
+    min-width: 260px;
+    overflow-wrap: anywhere;
+}
+
+.historico-detalhes p {
+    margin: 6px 0 0;
+}
+
+.historico-estados {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.tabela-recorrencias {
+    min-width: 600px;
+    font-size: 14px;
+}
+
+.tabela-recorrencias td {
+    vertical-align: top;
+}
+
+.acoes-recorrencia {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+@media (max-width: 600px) {
+    .tabela-historico th,
+    .tabela-historico td,
+    .tabela-recorrencias th,
+    .tabela-recorrencias td {
+        padding: 10px 12px;
+    }
+}
