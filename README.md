@@ -1,6 +1,6 @@
-# Sistema de Gerenciamento de Chamados de TI Escolar
+# Sistema de Chamados de TI Escolar
 
-Sistema web desenvolvido para as disciplinas de Análise e Modelagem de Sistemas e Desenvolvimento Web 2 do curso de Tecnologia em Análise e Desenvolvimento de Sistemas do IFPR.
+Sistema web para gerenciamento de chamados de suporte técnico em ambiente escolar, desenvolvido como projeto acadêmico das disciplinas de Análise e Modelagem de Sistemas e Desenvolvimento Web II do IFPR.
 
 ## Tecnologias utilizadas
 
@@ -9,52 +9,69 @@ Sistema web desenvolvido para as disciplinas de Análise e Modelagem de Sistemas
 - EJS
 - Prisma ORM
 - SQLite
-- JWT
-- bcrypt
-- HTML e CSS
+- HTML, CSS e JavaScript
 
 ## Pré-requisitos
 
-- Node.js 24
-- NPM
+- Node.js 24;
+- NPM;
+- Python 3.12;
+- Visual Studio com a carga de trabalho "Desenvolvimento para desktop com C++" (Windows);
+- Aproximadamente 7 GB de espaço disponível em disco.
 
 ## Instalação e execução
 
-1. Abra o terminal na pasta raiz do projeto.
+### 1. Instalar as dependências
 
-2. Instale as dependências:
+```bash
+npm ci
+```
 
-   `npm ci`
+### 2. Configurar as variáveis de ambiente
 
-3. Crie um arquivo `.env` na raiz do projeto, copiando o conteúdo do arquivo `.env.example`.
+Crie uma cópia do arquivo `.env.example` com o nome `.env` na raiz do projeto.
 
-4. Gere o Prisma Client:
+### 3. Gerar o Prisma Client
 
-   `npx prisma generate --config prisma7.config.ts`
+```bash
+npx prisma generate --config prisma7.config.ts
+```
 
-5. Configure o banco de dados:
+### 4. Configurar o banco de dados
 
-   `npx prisma migrate deploy --config prisma7.config.ts`
+```bash
+npx prisma migrate deploy --config prisma7.config.ts
+```
 
-6. Cadastre o gestor inicial:
+### 5. Criar o usuário gestor
 
-   `node scripts/criarUsuario.js "Gestor" "gestor@teste.com" GESTOR`
+```bash
+node scripts/criarUsuario.js "Gestor" "gestor@teste.com" GESTOR
+```
 
-7. Inicie a aplicação:
-
-   `node app.js`
-
-8. Acesse http://localhost:3000
-
-## Acesso inicial
-
-Considerando os valores do arquivo `.env.example`:
+Credenciais de acesso:
 
 - E-mail: gestor@teste.com
 - Senha: Gestor123
 
+### 6. Iniciar o sistema
+
+```bash
+node app.js
+```
+
+Acesse: http://localhost:3000
+
+## Observações
+
+A instalação no Windows exige ferramentas adicionais de compilação devido à utilização de dependências nativas, como o `better-sqlite3`.
+
+O espaço necessário é de aproximadamente 7 GB, considerando principalmente essas ferramentas. Pretendia-se buscar uma alternativa para simplificar a instalação e reduzir esse espaço, mas, devido ao prazo de entrega, manteve-se a configuração atual.
+
+A instalação e a execução do sistema foram testadas a partir de uma cópia limpa do repositório.
+
 ## Autor
 
-Lucas Diego Czadotz 
-TADS
-IFPR Campus União da Vitória, 2026.
+Lucas Diego Czadotz
+
+Tecnologia em Análise e Desenvolvimento de Sistemas - IFPR
