@@ -1,6 +1,6 @@
 # Sistema de Gerenciamento de Chamados de TI Escolar
 
-Sistema web desenvolvido para as disciplinas de Análise e Modelagem de Sistemas e Desenvolvimento Web 2 do curso de Tecnologia em Análise e Desenvolvimento de Sistemas — IFPR.
+Sistema web desenvolvido para as disciplinas de Análise e Modelagem de Sistemas e Desenvolvimento Web 2 do curso de Tecnologia em Análise e Desenvolvimento de Sistemas do IFPR.
 
 ## Tecnologias utilizadas
 
